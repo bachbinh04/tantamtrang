@@ -1862,23 +1862,23 @@ html.lb-lock body{ overflow:hidden; }
 }
 
 .page-transition.active .transition-frame-1{
-  animation:transitionWipe .46s 0s   cubic-bezier(.72,0,.2,1) forwards;
+  animation:transitionWipe .52s 0s   cubic-bezier(.55,0,.2,1) forwards;
 }
 
 .page-transition.active .transition-frame-2{
-  animation:transitionWipe .46s .18s cubic-bezier(.72,0,.2,1) forwards;
+  animation:transitionWipe .52s .18s cubic-bezier(.55,0,.2,1) forwards;
 }
 
 .page-transition.active .transition-frame-3{
-  animation:transitionWipe .46s .36s cubic-bezier(.72,0,.2,1) forwards;
+  animation:transitionWipe .52s .36s cubic-bezier(.55,0,.2,1) forwards;
 }
 
 .page-transition.active .transition-frame-4{
-  animation:transitionWipe .46s .54s cubic-bezier(.72,0,.2,1) forwards;
+  animation:transitionWipe .52s .54s cubic-bezier(.55,0,.2,1) forwards;
 }
 
 .page-transition.active .transition-frame-5{
-  animation:transitionWipe .46s .72s cubic-bezier(.72,0,.2,1) forwards;
+  animation:transitionWipe .52s .72s cubic-bezier(.55,0,.2,1) forwards;
 }
 
 @keyframes transitionWipe{
@@ -1890,11 +1890,11 @@ html.lb-lock body{ overflow:hidden; }
   100%{ transform:translateX(0) scale(1); }
 }
 /* the picture inside each frame runs on the frame's own clock */
-.page-transition.active .transition-frame-1::before{animation:transitionWipeImg .46s 0s   cubic-bezier(.72,0,.2,1) forwards;}
-.page-transition.active .transition-frame-2::before{animation:transitionWipeImg .46s .18s cubic-bezier(.72,0,.2,1) forwards;}
-.page-transition.active .transition-frame-3::before{animation:transitionWipeImg .46s .36s cubic-bezier(.72,0,.2,1) forwards;}
-.page-transition.active .transition-frame-4::before{animation:transitionWipeImg .46s .54s cubic-bezier(.72,0,.2,1) forwards;}
-.page-transition.active .transition-frame-5::before{animation:transitionWipeImg .46s .72s cubic-bezier(.72,0,.2,1) forwards;}
+.page-transition.active .transition-frame-1::before{animation:transitionWipeImg .52s 0s   cubic-bezier(.55,0,.2,1) forwards;}
+.page-transition.active .transition-frame-2::before{animation:transitionWipeImg .52s .18s cubic-bezier(.55,0,.2,1) forwards;}
+.page-transition.active .transition-frame-3::before{animation:transitionWipeImg .52s .36s cubic-bezier(.55,0,.2,1) forwards;}
+.page-transition.active .transition-frame-4::before{animation:transitionWipeImg .52s .54s cubic-bezier(.55,0,.2,1) forwards;}
+.page-transition.active .transition-frame-5::before{animation:transitionWipeImg .52s .72s cubic-bezier(.55,0,.2,1) forwards;}
 .page-transition.active .transition-frame,
 .page-transition.active .transition-frame::before{
   will-change:transform;
@@ -1978,10 +1978,10 @@ html.pt-enter .page-enter-curtain::before{
 }
 
 body.page-ready .page-enter-curtain{
-  animation:pageEnterReveal .72s .06s cubic-bezier(.72,0,.2,1) forwards;
+  animation:pageEnterReveal .72s .06s cubic-bezier(.55,0,.2,1) forwards;
 }
 body.page-ready .page-enter-curtain::before{
-  animation:pageEnterRevealImg .72s .06s cubic-bezier(.72,0,.2,1) forwards;
+  animation:pageEnterRevealImg .72s .06s cubic-bezier(.55,0,.2,1) forwards;
 }
 
 /* its right edge sweeps to the left while what it shows holds still */
@@ -2041,17 +2041,17 @@ body.page-ready .page-enter-curtain::before{
   background:#050505;
 }
 
-.hw-transition.active .hw-frame-1{animation:transitionWipe .46s 0s   cubic-bezier(.72,0,.2,1) forwards;}
-.hw-transition.active .hw-frame-2{animation:transitionWipe .46s .18s cubic-bezier(.72,0,.2,1) forwards;}
-.hw-transition.active .hw-frame-3{animation:transitionWipe .46s .36s cubic-bezier(.72,0,.2,1) forwards;}
-.hw-transition.active .hw-frame-4{animation:transitionWipe .46s .54s cubic-bezier(.72,0,.2,1) forwards;}
-.hw-transition.active .hw-frame-5{animation:transitionWipe .46s .72s cubic-bezier(.72,0,.2,1) forwards;}
-.hw-transition.active .hw-black{  animation:transitionWipe .38s .90s cubic-bezier(.72,0,.2,1) forwards;}
-.hw-transition.active .hw-frame-1::before{animation:transitionWipeImg .46s 0s   cubic-bezier(.72,0,.2,1) forwards;}
-.hw-transition.active .hw-frame-2::before{animation:transitionWipeImg .46s .18s cubic-bezier(.72,0,.2,1) forwards;}
-.hw-transition.active .hw-frame-3::before{animation:transitionWipeImg .46s .36s cubic-bezier(.72,0,.2,1) forwards;}
-.hw-transition.active .hw-frame-4::before{animation:transitionWipeImg .46s .54s cubic-bezier(.72,0,.2,1) forwards;}
-.hw-transition.active .hw-frame-5::before{animation:transitionWipeImg .46s .72s cubic-bezier(.72,0,.2,1) forwards;}
+.hw-transition.active .hw-frame-1{animation:transitionWipe .52s 0s   cubic-bezier(.55,0,.2,1) forwards;}
+.hw-transition.active .hw-frame-2{animation:transitionWipe .52s .18s cubic-bezier(.55,0,.2,1) forwards;}
+.hw-transition.active .hw-frame-3{animation:transitionWipe .52s .36s cubic-bezier(.55,0,.2,1) forwards;}
+.hw-transition.active .hw-frame-4{animation:transitionWipe .52s .54s cubic-bezier(.55,0,.2,1) forwards;}
+.hw-transition.active .hw-frame-5{animation:transitionWipe .52s .72s cubic-bezier(.55,0,.2,1) forwards;}
+.hw-transition.active .hw-black{  animation:transitionWipe .38s .90s cubic-bezier(.55,0,.2,1) forwards;}
+.hw-transition.active .hw-frame-1::before{animation:transitionWipeImg .52s 0s   cubic-bezier(.55,0,.2,1) forwards;}
+.hw-transition.active .hw-frame-2::before{animation:transitionWipeImg .52s .18s cubic-bezier(.55,0,.2,1) forwards;}
+.hw-transition.active .hw-frame-3::before{animation:transitionWipeImg .52s .36s cubic-bezier(.55,0,.2,1) forwards;}
+.hw-transition.active .hw-frame-4::before{animation:transitionWipeImg .52s .54s cubic-bezier(.55,0,.2,1) forwards;}
+.hw-transition.active .hw-frame-5::before{animation:transitionWipeImg .52s .72s cubic-bezier(.55,0,.2,1) forwards;}
 .hw-transition.active .hw-frame,
 .hw-transition.active .hw-frame::before,
 .hw-transition.active .hw-black{
@@ -2244,16 +2244,16 @@ html.hw-tear-done .page-enter-curtain::before{
 .wc-frame-4::before{background-image:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.24)),url("images/trans-04-works-contact.jpg");}
 .wc-frame-5::before{background-image:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.24)),url("images/trans-05-works-contact.jpg");}
 
-.wc-transition.active .wc-frame-1{animation:transitionWipe .46s 0s   cubic-bezier(.72,0,.2,1) forwards;}
-.wc-transition.active .wc-frame-2{animation:transitionWipe .46s .18s cubic-bezier(.72,0,.2,1) forwards;}
-.wc-transition.active .wc-frame-3{animation:transitionWipe .46s .36s cubic-bezier(.72,0,.2,1) forwards;}
-.wc-transition.active .wc-frame-4{animation:transitionWipe .46s .54s cubic-bezier(.72,0,.2,1) forwards;}
-.wc-transition.active .wc-frame-5{animation:transitionWipe .46s .72s cubic-bezier(.72,0,.2,1) forwards;}
-.wc-transition.active .wc-frame-1::before{animation:transitionWipeImg .46s 0s   cubic-bezier(.72,0,.2,1) forwards;}
-.wc-transition.active .wc-frame-2::before{animation:transitionWipeImg .46s .18s cubic-bezier(.72,0,.2,1) forwards;}
-.wc-transition.active .wc-frame-3::before{animation:transitionWipeImg .46s .36s cubic-bezier(.72,0,.2,1) forwards;}
-.wc-transition.active .wc-frame-4::before{animation:transitionWipeImg .46s .54s cubic-bezier(.72,0,.2,1) forwards;}
-.wc-transition.active .wc-frame-5::before{animation:transitionWipeImg .46s .72s cubic-bezier(.72,0,.2,1) forwards;}
+.wc-transition.active .wc-frame-1{animation:transitionWipe .52s 0s   cubic-bezier(.55,0,.2,1) forwards;}
+.wc-transition.active .wc-frame-2{animation:transitionWipe .52s .18s cubic-bezier(.55,0,.2,1) forwards;}
+.wc-transition.active .wc-frame-3{animation:transitionWipe .52s .36s cubic-bezier(.55,0,.2,1) forwards;}
+.wc-transition.active .wc-frame-4{animation:transitionWipe .52s .54s cubic-bezier(.55,0,.2,1) forwards;}
+.wc-transition.active .wc-frame-5{animation:transitionWipe .52s .72s cubic-bezier(.55,0,.2,1) forwards;}
+.wc-transition.active .wc-frame-1::before{animation:transitionWipeImg .52s 0s   cubic-bezier(.55,0,.2,1) forwards;}
+.wc-transition.active .wc-frame-2::before{animation:transitionWipeImg .52s .18s cubic-bezier(.55,0,.2,1) forwards;}
+.wc-transition.active .wc-frame-3::before{animation:transitionWipeImg .52s .36s cubic-bezier(.55,0,.2,1) forwards;}
+.wc-transition.active .wc-frame-4::before{animation:transitionWipeImg .52s .54s cubic-bezier(.55,0,.2,1) forwards;}
+.wc-transition.active .wc-frame-5::before{animation:transitionWipeImg .52s .72s cubic-bezier(.55,0,.2,1) forwards;}
 .wc-transition.active .wc-frame,
 .wc-transition.active .wc-frame::before{
   will-change:transform;
@@ -2320,10 +2320,10 @@ html.hw-tear-done .page-enter-curtain::before{
 }
 
 .wc-transition.split-go .wc-split-top{
-  animation:wcSplitUp .92s cubic-bezier(.62,0,.14,1) forwards;
+  animation:wcSplitUp 1.15s cubic-bezier(.35,0,.2,1) forwards;
 }
 .wc-transition.split-go .wc-split-bottom{
-  animation:wcSplitDown .92s .05s cubic-bezier(.62,0,.14,1) forwards;
+  animation:wcSplitDown 1.15s cubic-bezier(.35,0,.2,1) forwards;
 }
 .wc-transition.split-go .wc-split-seam{
   animation:wcSeam .82s ease forwards;
@@ -2331,12 +2331,10 @@ html.hw-tear-done .page-enter-curtain::before{
 
 @keyframes wcSplitUp{
   0%{transform:translateY(0) scaleY(1);}
-  15%{transform:translateY(2.4%) scaleY(1.02);}   /* wind-up: press toward centre */
   100%{transform:translateY(-105%) scaleY(1);}
 }
 @keyframes wcSplitDown{
   0%{transform:translateY(0) scaleY(1);}
-  15%{transform:translateY(-2.4%) scaleY(1.02);}
   100%{transform:translateY(105%) scaleY(1);}
 }
 @keyframes wcSeam{
@@ -2744,9 +2742,9 @@ html.intro-lock body{ overflow:hidden; }
   left:50%;
   top:50%;
   box-sizing:border-box;
-  width:min(58vw, 100vh);
+  width:100%;
+  height:100%;
   background:#111;
-  box-shadow:0 2px 3px rgba(0,0,0,.35), 0 22px 48px -12px rgba(0,0,0,.7);
   visibility:hidden;
   opacity:0;
   will-change:transform;
@@ -2754,12 +2752,9 @@ html.intro-lock body{ overflow:hidden; }
 .iv-clip{
   display:block;
   width:100%;
-  aspect-ratio:16 / 9;
+  height:100%;
   object-fit:cover;
   background:#111;
-}
-@media (orientation:portrait){
-  .iv-card{ width:84vw; }
 }
 
 /* the dark layer on top: the viewfinder, the mark, the timecode, the grain */
@@ -4100,3 +4095,109 @@ html.intro-lock body{ overflow:hidden; }
 /* while a photo is open in the lightbox its slot stays empty, so it can
    fly back to it */
 .st-sp-fig.is-open img{ visibility:hidden; }
+
+/* My Story: turn the journey spreads with the arrow controls. */
+.st-spreads { position:relative; }
+.st-sp[hidden], .st-pagination[hidden] { display:none; }
+.st-pagination {
+  position:absolute;
+  z-index:3;
+  bottom:clamp(20px, 4vh, 42px);
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:7px 10px;
+  background:var(--sp-paper);
+  color:var(--sp-red);
+  border:1px solid currentColor;
+}
+.st-pagination button {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:inherit;
+  font:400 28px/1 Arial, sans-serif;
+  cursor:pointer;
+}
+.st-pagination button:disabled { opacity:.25; cursor:default; }
+.st-pagination button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.st-page-count { font:700 11px/1 Arial, sans-serif; white-space:nowrap; }
+@media(max-width:800px) {
+  .st-pagination { position:static; transform:none; justify-content:center; border-width:1px 0 0; }
+}
+
+/* The brand is also the Home link. Its hover echoes the intro's RGB glitch. */
+.brand-static { position:relative; pointer-events:auto; }
+.brand-static::before, .brand-static::after {
+  content:attr(data-text); position:absolute; inset:0; pointer-events:none;
+  clip-path:inset(0 0 100% 0); opacity:0;
+}
+.brand-static:hover, .brand-static:focus-visible { animation:brandJitter .36s steps(1,end) infinite; }
+.brand-static:hover::before, .brand-static:focus-visible::before { color:#ff2850; opacity:.9; animation:brandSliceA .38s steps(1,end) infinite; }
+.brand-static:hover::after, .brand-static:focus-visible::after { color:#28d2ff; opacity:.9; animation:brandSliceB .3s steps(1,end) infinite; }
+.brand-static:focus-visible { outline:1px solid currentColor; outline-offset:5px; }
+@keyframes brandJitter { 0%, 65%, 100% { transform:translate(0); } 20% { transform:translate(-2px,1px); } 40% { transform:translate(2px,-1px); } 80% { transform:translate(1px,0); } }
+@keyframes brandSliceA { 0% { clip-path:inset(8% 0 72%); transform:translateX(-3px); } 33% { clip-path:inset(52% 0 28%); transform:translateX(3px); } 66% { clip-path:inset(30% 0 52%); transform:translateX(-2px); } }
+@keyframes brandSliceB { 0% { clip-path:inset(62% 0 18%); transform:translateX(3px); } 33% { clip-path:inset(14% 0 66%); transform:translateX(-3px); } 66% { clip-path:inset(40% 0 40%); transform:translateX(2px); } }
+@media (prefers-reduced-motion:reduce) {
+  .brand-static:hover, .brand-static:focus-visible, .brand-static:hover::before, .brand-static:hover::after, .brand-static:focus-visible::before, .brand-static:focus-visible::after { animation:none; }
+  .brand-static::before, .brand-static::after { display:none; }
+}
+
+/* Let the current page remain visible until the first transition frame covers it. */
+.page-transition.active, .hw-transition.active, .wc-transition.active { background:transparent; }
+
+/* Keep the next page ready behind the existing Works/Contact split. */
+.wc-page-preview { position:fixed; inset:0; width:100%; height:100%; border:0; z-index:9999; visibility:hidden; pointer-events:none; background:#050505; }
+.wc-page-preview.is-visible { visibility:visible; }
+html.wc-instant .page-enter-curtain { display:none; }
+
+/* Works ↔ Contact: the last image closes toward the centre. */
+.wc-transition.wc-center-reveal .wc-frame:not(.wc-frame-5) { display:none; }
+.wc-transition.wc-center-reveal .wc-frame-5 { transform:none; animation:wcCenterReveal 1.15s cubic-bezier(.55,0,.2,1) forwards; will-change:clip-path; }
+.wc-transition.wc-center-reveal .wc-frame-5::before { animation:none; transform:none; }
+@keyframes wcCenterReveal { from { clip-path:inset(0 0 0 0); } to { clip-path:inset(0 50% 0 50%); } }
+
+/* The same centred reveal applies to every main-section transition. */
+.page-transition.center-reveal .transition-frame:not(.transition-frame-5),
+.hw-transition.center-reveal .hw-frame:not(.hw-frame-5),
+.wc-transition.center-reveal .wc-frame:not(.wc-frame-5),
+.hw-transition.center-reveal .hw-black { display:none; }
+.page-transition.center-reveal .transition-frame-5,
+.hw-transition.center-reveal .hw-frame-5,
+.wc-transition.center-reveal .wc-frame-5 { transform:none; animation:wcCenterReveal 1.15s cubic-bezier(.55,0,.2,1) forwards; will-change:clip-path; }
+.page-transition.center-reveal .transition-frame-5::before,
+.hw-transition.center-reveal .hw-frame-5::before,
+.wc-transition.center-reveal .wc-frame-5::before { animation:none; transform:none; }
+
+/* Image strips arrive like torn pieces, then join into the final image. */
+.strip-sequence .transition-frame, .strip-sequence .hw-frame, .strip-sequence .wc-frame, .strip-sequence .hw-black { visibility:hidden; }
+.transition-strips { position:absolute; inset:0; z-index:10; overflow:hidden; pointer-events:none; }
+.transition-strip { position:absolute; top:0; bottom:0; width:20.02%; background-size:cover; background-position:center; will-change:transform; }
+.transition-joined { position:absolute; inset:0; background-size:cover; background-position:center; clip-path:inset(0 50% 0 50%); will-change:clip-path; }
+
+/* Each full image separates at the centre to reveal the next one. */
+.transition-tear-slide, .transition-tear-half { position:absolute; inset:0; }
+.transition-tear-half { background-size:cover; background-position:center; will-change:transform; }
+.transition-tear-left { clip-path:inset(0 50% 0 0); }
+.transition-tear-right { clip-path:inset(0 0 0 50%); }
+
+/* The incoming page preview matches the full viewport, including scrollbar space. */
+.wc-page-preview { top:0; left:0; right:auto; bottom:auto; width:100vw; height:100dvh; }
+
+/* The transition must paint above the incoming page preview. */
+.page-transition { z-index:10000; }
+
+/* Fill the viewport with the smallest proportional crop. */
+.transition-tear-half {
+  background-color:#050505;
+  background-size:100% 100%, cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}

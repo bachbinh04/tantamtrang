@@ -19,8 +19,8 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <script>try{if(sessionStorage.getItem('ptEnter')==='1'){document.documentElement.classList.add('pt-enter');sessionStorage.removeItem('ptEnter');}}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=172">
+  <script>try{if(sessionStorage.getItem('wcInstant')==='1'){document.documentElement.classList.add('wc-instant');sessionStorage.removeItem('wcInstant');}if(sessionStorage.getItem('ptEnter')==='1'){document.documentElement.classList.add('pt-enter');sessionStorage.removeItem('ptEnter');}}catch(e){}</script>
+  <link rel="stylesheet" href="style.css?v=186">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -43,9 +43,8 @@
 
   
 <header class="topbar">
-  <div class="brand-static">TanTamTrang</div>
+  <a class="brand-static" href="index.html" aria-label="TanTamTrang — Home" data-text="TanTamTrang">TanTamTrang</a>
   <nav class="topnav">
-    <a href="index.html">Home</a>
     <a href="works.html">Works</a>
     <a href="contact.html">Contact</a>
     <a href="about.html">About</a>
@@ -53,127 +52,12 @@
   </nav>
 </header>
 
-  <main class="ab-page">
-
-    <!-- 1. Cover: a full-width photograph, darkened, with the title over it -->
-    <section class="ab-cover ab-hero" style="--ab-img:url('images/about/hero.jpg'); --ab-pos:50% 38%; --ab-dim:.45">
-      <div class="ab-cover-inner">
-        <h1 class="ab-display">ABOUT THIS <em>PORTFOLIO</em></h1>
-        <p class="ab-hero-name">TANTAMTRANG &nbsp;&middot;&nbsp; TANTAMTRANG.COM</p>
-      </div>
-    </section>
-
-    <!-- 2. Introduction: what the site is, on the left; a portrait on the right -->
-    <section class="ab-intro">
-      <div class="ab-wrap ab-cols">
-        <div class="ab-col ab-intro-text">
-          <h3 class="ab-kicker"><em>Introduction to</em></h3>
-          <h2 class="ab-name">TanTamTrang</h2>
-          <p class="ab-lead"><em>The online portfolio of Dao Trong Tan (Ethan Dao), a Communication Design student at RMIT University in Melbourne &mdash; one place for the work, the story behind it and a way to get in touch.</em></p>
-          <div class="about-cv ab-cv">
-            <a href="works.html" class="cv-btn">SEE THE WORKS &rarr;</a>
-            <a href="contact.html" class="cv-btn">GET IN TOUCH &rarr;</a>
-          </div>
-        </div>
-        <figure class="ab-col ab-portrait">
-          <img src="images/about/portrait.jpg" width="900" height="1600" alt="Dao Trong Tan" loading="lazy" decoding="async">
-        </figure>
-      </div>
-      <p class="ab-scroll">&darr; SCROLL DOWN &darr;</p>
-    </section>
-
-    <!-- 3. Statement over a photograph: a headline left, the reasoning right -->
-    <section class="ab-cover ab-statement" style="--ab-img:url('images/about/cover-1.jpg'); --ab-pos:50% 30%; --ab-dim:.72">
-      <div class="ab-wrap ab-cols">
-        <div class="ab-col">
-          <h2 class="ab-h2"><em>A portfolio that</em></h2>
-          <p class="ab-display ab-accent"><em>MOVES.</em></p>
-        </div>
-        <div class="ab-col ab-body">
-          <p><em>The site opens on a reel of moving image rather than a grid of thumbnails, because much of the work was made to be watched. Over each clip, a few words about who I am and how I work &mdash; their colour taken from the clip itself as it plays.</em></p>
-          <p><em>Every page is shaped around the work it holds: posters set out on a staircase, typography books that turn their pages, photographs edge to edge.</em></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. A second statement -->
-    <section class="ab-cover ab-statement" style="--ab-img:url('images/about/cover-2.jpg'); --ab-pos:50% 50%; --ab-dim:.72">
-      <div class="ab-wrap ab-cols">
-        <div class="ab-col">
-          <p class="ab-display"><em>WORK</em></p>
-          <h2 class="ab-h2 ab-accent">first, and the <em>story</em> behind it.</h2>
-        </div>
-        <div class="ab-col ab-body">
-          <p><em>Works gathers the projects by discipline, so each can be seen whole. My Story follows the path that led here, from drawing as a child to studying design in Melbourne.</em></p>
-          <p><em>Contact is the quickest way to reach me &mdash; for projects, collaboration or simply to talk about the work.</em></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Light band: how the site is made -->
-    <section class="ab-light">
-      <div class="ab-wrap ab-cols ab-cols-top">
-        <div class="ab-col"><h2 class="ab-h2">Colophon</h2></div>
-        <div class="ab-col ab-edu">
-          <div>
-            <h3 class="ab-h3"><em>Designed and built by hand</em></h3>
-            <p><em>Plain HTML, CSS and JavaScript, with GSAP for the motion &mdash; no template.</em></p>
-          </div>
-          <div>
-            <h3 class="ab-h3"><em>Hosted</em></h3>
-            <p><em>On GitHub Pages, with the video served from GitHub releases.</em></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. What is inside, two to a row: a round mark, then what and where -->
-    <section class="ab-projects">
-      <div class="ab-wrap">
-        <h2 class="ab-h2 ab-section-title">Inside the site</h2>
-        <div class="ab-grid">
-        <article class="ab-proj">
-          <div class="ab-disc" aria-hidden="true"><span>01</span></div>
-          <div class="ab-proj-text">
-            <p class="ab-proj-cat">Home</p>
-            <h4><em><a href="index.html">The reel</a></em></h4>
-            <p>Moving image from the work, one clip after another, with an introduction to me over the top.</p>
-          </div>
-        </article>
-        <article class="ab-proj">
-          <div class="ab-disc" aria-hidden="true"><span>02</span></div>
-          <div class="ab-proj-text">
-            <p class="ab-proj-cat">Works</p>
-            <h4><em><a href="works.html">The projects</a></em></h4>
-            <p>3D &amp; video, poster, typography, photography, digital art, experience design and calendar.</p>
-          </div>
-        </article>
-        <article class="ab-proj">
-          <div class="ab-disc" aria-hidden="true"><span>03</span></div>
-          <div class="ab-proj-text">
-            <p class="ab-proj-cat">My Story</p>
-            <h4><em><a href="my-story.html">The journey</a></em></h4>
-            <p>How a love of drawing became a practice in design, in six parts.</p>
-          </div>
-        </article>
-        <article class="ab-proj">
-          <div class="ab-disc" aria-hidden="true"><span>04</span></div>
-          <div class="ab-proj-text">
-            <p class="ab-proj-cat">Contact</p>
-            <h4><em><a href="contact.html">Get in touch</a></em></h4>
-            <p>Email and social links, for projects and collaboration.</p>
-          </div>
-        </article>
-        </div>
-      </div>
-    </section>
-
-  </main>
+  <main class="ab-page"></main>
   <footer class="footer">
     <span>© TAN 2026</span>
     <a href="contact.html">Open Contact ↑</a>
   </footer>
 
-  <script src="script.js?v=172"></script>
+  <script src="script.js?v=195"></script>
 </body>
 </html>

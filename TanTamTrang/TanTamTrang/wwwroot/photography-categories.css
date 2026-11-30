@@ -1,0 +1,23 @@
+.photo-categories[hidden], .photo-category-heading[hidden], .photo-grid[hidden], .photo-grid figure[hidden] { display:none; }
+.photo-categories { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; padding:20px 3vw 90px; }
+.photo-categories button { display:grid; grid-template-columns:1fr auto; gap:12px; border:0; background:none; color:#f2f2ee; text-align:left; cursor:pointer; font:700 13px/1.2 Arial,sans-serif; }
+.photo-categories img { grid-column:1/-1; width:100%; aspect-ratio:4/5; object-fit:cover; filter:brightness(.8); transition:filter .3s, transform .3s; }
+.photo-categories button:hover img, .photo-categories button:focus-visible img { filter:brightness(1); transform:translateY(-6px); }
+.photo-categories button:focus-visible, .photo-category-back:focus-visible { outline:2px solid #f2f2ee; outline-offset:5px; }
+.photo-category-heading { padding:0 3vw 30px; display:flex; align-items:end; justify-content:space-between; gap:20px; }
+.photo-category-heading h2 { font:700 clamp(32px,6vw,90px)/1 Arial,sans-serif; text-transform:uppercase; }
+.photo-category-back { border:0; background:none; color:#f2f2ee; font:700 11px Arial,sans-serif; cursor:pointer; }
+.photo-grid.photo-grid-even { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.photo-grid.photo-grid-even[hidden] { display:none; }
+.photo-grid.photo-grid-even figure { grid-column:auto; grid-row:auto; }
+.photo-grid.photo-grid-even figure[hidden] { display:none; }
+@media(max-width:700px) {
+  .photo-categories { grid-template-columns:1fr; padding:20px 20px 60px; gap:32px; }
+  .photo-categories img { aspect-ratio:4/3; }
+  .photo-category-heading { padding:0 20px 24px; }
+  .photo-grid.photo-grid-even { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(prefers-reduced-motion:reduce) { .photo-categories img { transition:none; } }
+.photo-grid.photo-grid-even > figure:nth-child(5n+1) { grid-column:auto; grid-row:auto; }
+.photo-grid.photo-grid-even > figure:nth-child(5n+1) > img { aspect-ratio:3/2; height:auto; }
+.photo-category-heading { scroll-margin-top:75px; }

@@ -1199,14 +1199,14 @@ function refetchClip(v, base, st) {
      05  4.8-5.6  bugs-home zooms to fill the screen
      06  5.6-6.1  the homepage takes over on bugs-home, which it opens on,
                   lined up to the same frame
-   Those are timeline seconds; it plays at TEMPO (1.3x), so about 4.7s in
+   Those are timeline seconds; it plays at TEMPO (1.5x), so about 4s in
    all.
    The clips are short cuts (media/intro, 0.6s each at 720p - each plays
    while it is on top, then holds its frame under the next; bugs-home is
    the 8s clip the reel is synced to), fetched only when the intro plays.
    If they are not ready by the last blink, the mark holds, flickering,
    until they are - three seconds at most. Plays once per visit (the <head>
-   script reads sessionStorage); SKIP INTRO or Esc ends it at once; reduced
+   script reads sessionStorage); reduced
    motion gets a short still reveal. Everything it started - tweens,
    timers, listeners, videos - is stopped at the end.
    ========================= */
@@ -1226,8 +1226,7 @@ function dismissIntroLayers() {
   if (window.introFinished) return;
   window.introFinished = true;
   [document.getElementById('canvas-container'),
-   document.getElementById('camcorder-preloader'),
-   document.getElementById('introSkip')].forEach((el) => {
+   document.getElementById('camcorder-preloader')].forEach((el) => {
     if (!el || getComputedStyle(el).display === 'none') return;
     el.style.transition = 'opacity .8s ease';
     el.style.opacity = '0';
@@ -1255,7 +1254,6 @@ function dismissIntroLayers() {
 (function () {
   const root = document.documentElement;
   const pre = document.getElementById('camcorder-preloader');
-  const skipBtn = document.getElementById('introSkip');
   const introOn = root.classList.contains('intro-on');
 
   // Not this time (already played this visit, or no script ran in <head>):
@@ -1284,7 +1282,7 @@ function dismissIntroLayers() {
   const INTRO_CLIP_OFFSET = 0.5;   // bugs-home here was cut 0.5s into the reel's master
   const STEP = 0.24;               // between one sheet landing and the next
   const CUTS_AT = 2.5;             // the first sheet lands
-  const TEMPO = 1.3;               // playback speed of the whole timeline (times above are before it)
+  const TEMPO = 1.5;               // playback speed of the whole timeline (times above are before it)
   const HOLD_AT = 2.3;             // where the mark waits, if the clips are late
   const HOLD_MAX = 3000;
 
@@ -1317,14 +1315,11 @@ function dismissIntroLayers() {
 
   let tl = null;
   let done = false;
-  let skipped = false;
 
   window.__introCleanup = function () {
     timers.forEach(clearInterval);
     if (tl) tl.kill();
     clips.forEach((v) => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} });
-    document.removeEventListener('keydown', onKey);
-    if (skipBtn) skipBtn.removeEventListener('click', skip);
   };
 
   function finish() {
@@ -1333,7 +1328,6 @@ function dismissIntroLayers() {
     window.introFinished = true;
     canvasContainer.style.display = 'none';
     pre.style.display = 'none';
-    if (skipBtn) skipBtn.style.display = 'none';
     root.classList.remove('intro-lock');
     markIntroSeen();
     window.__introCleanup();
@@ -1352,25 +1346,13 @@ function dismissIntroLayers() {
     }));
   }
 
-  function skip() {
-    if (done || skipped) return;
-    skipped = true;
-    if (tl) tl.kill();
-    handoff();
-    gsap.to([pre, canvasContainer, skipBtn], { opacity: 0, duration: 0.45, ease: 'power2.out', onComplete: finish });
-  }
-  function onKey(e) { if (e.key === 'Escape') skip(); }
-  if (skipBtn) skipBtn.addEventListener('click', skip);
-  document.addEventListener('keydown', onKey);
-
   // ---------------------------------------------------------------- reduced motion
   if (reduce) {
     gsap.set(logo, { opacity: 1 });
     gsap.set(hud, { opacity: 0.35 });
     tl = gsap.timeline()
-      .to(skipBtn, { opacity: 1, duration: 0.3 }, 0)
       .add(handoff, 1.3)
-      .to([pre, canvasContainer, skipBtn], { opacity: 0, duration: 0.5 }, 1.3)
+      .to([pre, canvasContainer], { opacity: 0, duration: 0.5 }, 1.3)
       .add(finish);
     return;
   }
@@ -1395,7 +1377,7 @@ function dismissIntroLayers() {
     logo.classList.add('is-flicker');
     const since = performance.now();
     const wait = setInterval(() => {
-      if (done || skipped) { clearInterval(wait); return; }   // skipped: never restart it
+      if (done) { clearInterval(wait); return; }   // skipped: never restart it
       if (!clips.every(ready) && performance.now() - since < HOLD_MAX) return;
       clearInterval(wait);
       logo.classList.remove('is-flicker');
@@ -1419,7 +1401,6 @@ function dismissIntroLayers() {
   // 01 - darkness: grain, faint viewfinder, flickering caption
   tl.to(hud, { opacity: 0.45, duration: 0.6, ease: 'steps(6)' }, 0.1)
     .to(rec, { opacity: 0.75, duration: 0.25, ease: 'steps(3)', onComplete: () => rec.classList.add('is-flicker') }, 0.25)
-    .to(skipBtn, { opacity: 1, duration: 0.4 }, 0.4)
 
   // 02 - the mark: glitches in, the split and stretch collapse, it settles clean
     .add(() => logo.classList.add('is-glitch'), 1.0)
@@ -1463,18 +1444,14 @@ function dismissIntroLayers() {
   const landed = t - STEP;
   const ZOOM_AT = landed + 0.4;
   const ZOOM = 0.75;
-  // the card is a fixed width, and 9/16 of it tall
-  function fill() {
-    const w = heroCard.offsetWidth, ww = window.innerWidth, wh = window.innerHeight;
-    return ww < wh ? ww / w : Math.max(ww / w, wh / (w * 9 / 16));
-  }
+  // The cards already cover the viewport; retain a subtle final push-in.
+  function fill() { return 1.06; }
   tl.to(heroCard, { scale: fill, boxShadow: 'none', duration: ZOOM, ease: 'expo.inOut' }, ZOOM_AT)
     .to(cards.filter((c) => c !== heroCard), { autoAlpha: 0, duration: 0.3 }, ZOOM_AT + ZOOM * 0.55);
 
   // 06 - the homepage takes over on that same clip
   t = ZOOM_AT + ZOOM + 0.05;
-  tl.to(skipBtn, { opacity: 0, duration: 0.25 }, t - 0.4)
-    .add(handoff, t)
+  tl.add(handoff, t)
     .to(canvasContainer, { opacity: 0, duration: 0.5, ease: 'power2.inOut' }, t)
     .add(finish);
   // and the whole of it runs a third faster than it is written
@@ -1487,17 +1464,26 @@ function dismissIntroLayers() {
    ========================================== */
 
 (function () {
-  const overlay = document.getElementById('pageTransition');
+  let overlay = document.getElementById('pageTransition');
   const hwOverlay = document.getElementById('hwTransition');
   const wcOverlay = document.getElementById('wcTransition');
-  const fromLabel = document.getElementById('transitionFrom');
-  const toLabel = document.getElementById('transitionTo');
 
-  // Let the entrance curtain animate only after DOM is ready.
-  requestAnimationFrame(() => {
-    document.body.classList.add('page-ready');
-  });
-
+  // Project pages also link to the main sections but do not have an overlay
+  // in their markup. Give them the same transition as the main pages.
+  if (!overlay && document.querySelector('.topnav')) {
+    overlay = document.createElement('div');
+    overlay.className = 'page-transition';
+    overlay.id = 'pageTransition';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML = '<div class="transition-frame transition-frame-1"></div>' +
+      '<div class="transition-frame transition-frame-2"></div>' +
+      '<div class="transition-frame transition-frame-3"></div>' +
+      '<div class="transition-frame transition-frame-4"></div>' +
+      '<div class="transition-frame transition-frame-5"></div>' +
+      '<div class="transition-ui"><span id="transitionFrom"></span><span>→</span><span id="transitionTo"></span></div>';
+    document.body.appendChild(overlay);
+  }
+  requestAnimationFrame(() => { document.body.classList.add('page-ready'); });
   if (!overlay) return;
 
   const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
@@ -1507,10 +1493,19 @@ function dismissIntroLayers() {
     'works.html': 'WORKS',
     'contact.html': 'CONTACT',
     'about.html': 'ABOUT',
-    'my-story.html': 'MY STORY'
+    'my-story.html': 'MY STORY',
+    '3d-video.html': '3D / VIDEO',
+    'poster.html': 'POSTER',
+    'typography.html': 'TYPOGRAPHY',
+    'photography.html': 'PHOTOGRAPHY',
+    'calendar.html': 'CALENDAR',
+    'digital-art.html': 'DIGITAL ART',
+    'experience-design.html': 'EXPERIENCE DESIGN',
+    'card-design.html': 'CARD DESIGN',
+    'packaging-design.html': 'PACKAGING DESIGN'
   };
 
-  const currentName = pageNames[currentFile] || 'PAGE';
+  const currentName = pageNames[currentFile] || document.title.split(' - ')[0].toUpperCase() || 'PAGE';
 
   /* Decode the pictures a transition will show before it shows them. Frames
      this size are otherwise decoded the first time they are painted, which on
@@ -1519,38 +1514,42 @@ function dismissIntroLayers() {
      about to play is given a moment - never more than a quarter of a second -
      to finish first. */
   const decodes = new Map();   // url -> promise of the decoded image, kept alive here
-  function predecode(root) {
-    if (!root) return Promise.resolve();
-    const wait = [];
-    root.querySelectorAll('.transition-frame, .hw-frame, .wc-frame, .hw-tear-half, .wc-split-half').forEach((el) => {
-      [getComputedStyle(el, '::before').backgroundImage, getComputedStyle(el).backgroundImage].forEach((bg) => {
-        (bg || '').replace(/url\(["']?([^"')]+)["']?\)/g, (m, url) => {
-          if (!decodes.has(url)) {
-            const img = new Image();
-            img.src = url;
-            decodes.set(url, (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => img));
-          }
-          wait.push(decodes.get(url));
-          return m;
-        });
-      });
-    });
-    return Promise.all(wait);
+  const transitionPhotoPool = [
+    ...Array.from({length:24}, (_, i) => `images/photography-${String(i + 1).padStart(2, '0')}.jpg`),
+    ...Array.from({length:24}, (_, i) => `images/photo/p${i + 1}.jpg`)
+  ];
+  let previousPhotos = [];
+  function chooseTransitionPhotos() {
+    let previous = previousPhotos;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('transitionRecentPhotos') || '[]');
+      if (Array.isArray(saved)) previous = saved;
+    } catch (e) {}
+    const candidates = transitionPhotoPool.filter(url => !previous.includes(url));
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    const selected = candidates.slice(0, 7);
+    previousPhotos = selected;
+    try { sessionStorage.setItem('transitionRecentPhotos', JSON.stringify(selected)); } catch (e) {}
+    return selected;
   }
-  const ready = (root) => Promise.race([predecode(root), new Promise((r) => setTimeout(r, 250))]);
-  if (hwOverlay) {
-    window.addEventListener('load', () => {
-      const warm = () => predecode(hwOverlay);
-      if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 4000 });
-      else setTimeout(warm, 2000);
-    }, { once: true });
+  function predecodePhotos(urls) {
+    return Promise.all(urls.map(url => {
+      if (!decodes.has(url)) {
+        const img = new Image();
+        img.src = url;
+        decodes.set(url, (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => img));
+      }
+      return decodes.get(url);
+    }));
   }
-
   /* Once the first frame has covered the screen nothing of this page can be
      seen, so it is told to stop working ('page:leave'): on a phone the clips
      and loops it kept running were competing with the transition for the same
      processor. Coming back through the back button undoes it all. */
-  const COVERED_MS = 480;       // the first frame's .46s wipe, and a beat
+  const COVERED_MS = 540;       // the first frame's .46s wipe, and a beat
   let leaving = false;
   function leave(navigateMs, href) {
     setTimeout(() => window.dispatchEvent(new Event('page:leave')), COVERED_MS);
@@ -1559,7 +1558,8 @@ function dismissIntroLayers() {
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     leaving = false;
-    [overlay, hwOverlay, wcOverlay].forEach((el) => { if (el) el.classList.remove('active', 'to-works'); });
+    document.querySelectorAll('.wc-page-preview, .transition-strips').forEach(node => node.remove());
+    [overlay, hwOverlay, wcOverlay].forEach((el) => { if (el) el.classList.remove('active', 'to-works', 'tear', 'tear-go', 'split', 'split-go', 'wc-center-reveal', 'center-reveal', 'strip-sequence'); });
   });
 
   // Arriving on Works straight from the Home -> Works transition:
@@ -1590,11 +1590,13 @@ function dismissIntroLayers() {
   ) {
     document.documentElement.classList.add('wc-split-done');
     wcOverlay.classList.add('active', 'split');
-    setTimeout(() => wcOverlay.classList.add('split-go'), 150);
-    setTimeout(() => {
-      wcOverlay.classList.remove('active', 'split', 'split-go');
-      document.documentElement.classList.remove('wc-split-pending');
-    }, 1200);
+    requestAnimationFrame(() => {
+      wcOverlay.classList.add('split-go');
+      setTimeout(() => {
+        wcOverlay.classList.remove('active', 'split', 'split-go');
+        document.documentElement.classList.remove('wc-split-pending');
+      }, 1000);
+    });
   }
 
   document.querySelectorAll('a[href]').forEach(link => {
@@ -1624,74 +1626,95 @@ function dismissIntroLayers() {
       (currentFile === 'works.html' && targetFile === 'contact.html') ||
       (currentFile === 'contact.html' && targetFile === 'works.html');
 
+    const transitionRoot = isHomeWorks && hwOverlay ? hwOverlay : isWorksContact && wcOverlay ? wcOverlay : overlay;
+
     link.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.hasAttribute('download')) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       e.preventDefault();
       if (leaving) return;        // one transition at a time
       leaving = true;
 
-      // Works <-> Contact: montage -> hold 1.25s -> curved split reveal (both ways).
-      if (isWorksContact && wcOverlay) {
-        const wcFrom = document.getElementById('wcFrom');
-        const wcTo = document.getElementById('wcTo');
-        if (wcFrom) wcFrom.textContent = currentName;
-        if (wcTo) wcTo.textContent = pageNames[targetFile];
-
-        ready(wcOverlay).then(() => {
-          wcOverlay.classList.remove('active');
-          void wcOverlay.offsetWidth;
-          wcOverlay.classList.add('active');
-
-          try { sessionStorage.setItem('wcSplit', '1'); } catch (e) {}
-          // frame 5 fully covers at ~1.18s; +1.25s hold => navigate at ~2.43s
-          leave(2430, href);
+      // Select seven unique photos for every page transition.
+      const selectedPhotos = chooseTransitionPhotos();
+      const root = transitionRoot;
+      const isHw = root === hwOverlay;
+      const isWc = root === wcOverlay;
+      const lastSelector = isHw ? '.hw-frame-5' : isWc ? '.wc-frame-5' : '.transition-frame-5';
+      const labelFrom = root.querySelector('#hwFrom, #wcFrom, #transitionFrom');
+      const labelTo = root.querySelector('#hwTo, #wcTo, #transitionTo');
+      if (labelFrom) labelFrom.textContent = currentName;
+      if (labelTo) labelTo.textContent = pageNames[targetFile];
+      const preview = document.createElement('iframe');
+      preview.className = 'wc-page-preview';
+      preview.name = 'ttt-transition-preview';
+      // Match the outer viewport rather than the source page's content box.
+      preview.style.width = `${window.innerWidth}px`;
+      preview.style.height = `${window.innerHeight}px`;
+      preview.setAttribute('aria-hidden', 'true');
+      preview.tabIndex = -1;
+      let resolvePreview;
+      const previewReady = new Promise(resolve => { resolvePreview = resolve; });
+      preview.addEventListener('load', () => resolvePreview(true), {once:true});
+      preview.addEventListener('error', () => resolvePreview(false), {once:true});
+      preview.src = href;
+      document.body.appendChild(preview);
+      const previewTimeout = new Promise(resolve => setTimeout(() => resolve(false), 7000));
+      const imagesReady = Promise.race([predecodePhotos(selectedPhotos), new Promise(resolve => setTimeout(resolve, 1200))]);
+      Promise.all([imagesReady, Promise.race([previewReady, previewTimeout])]).then(([, loaded]) => {
+        if (!loaded) {
+          preview.remove();
+          window.location.href = href;
+          return;
+        }
+        root.classList.remove('active', 'center-reveal', 'strip-sequence');
+        const backgrounds = selectedPhotos.map(url => `linear-gradient(rgba(0,0,0,.10),rgba(0,0,0,.22)), url("${url}")`);
+        const strips = document.createElement('div');
+        strips.className = 'transition-strips';
+        strips.setAttribute('aria-hidden', 'true');
+        // Each image has two halves, with the next image directly underneath.
+        const slides = backgrounds.map((background, index) => {
+          const slide = document.createElement('div');
+          slide.className = 'transition-tear-slide';
+          slide.style.zIndex = String(backgrounds.length - index);
+          ['left', 'right'].forEach(side => {
+            const half = document.createElement('div');
+            half.className = `transition-tear-half transition-tear-${side}`;
+            half.style.backgroundImage = background;
+            slide.appendChild(half);
+          });
+          strips.appendChild(slide);
+          return slide;
         });
-        return;
-      }
-
-      // Dedicated transition only between Home and Works (both ways).
-      if (isHomeWorks && hwOverlay) {
-        const hwFrom = document.getElementById('hwFrom');
-        const hwTo = document.getElementById('hwTo');
-        if (hwFrom) hwFrom.textContent = currentName;
-        if (hwTo) hwTo.textContent = pageNames[targetFile];
-
-        // Going to Works: hold the last frame for 1.25s, then jump to Works
-        // where a tear-in-half reveal plays.
-        const toWorks = targetFile === 'works.html';
-
-        ready(hwOverlay).then(() => {
-          hwOverlay.classList.remove('active', 'to-works');
-          if (toWorks) hwOverlay.classList.add('to-works');
-          void hwOverlay.offsetWidth;
-          hwOverlay.classList.add('active');
-
-          if (toWorks) {
-            try { sessionStorage.setItem('hwTear', '1'); } catch (e) {}
-            // frame 5 is fully revealed at ~1.18s; +1.25s hold => navigate at ~2.43s
-            leave(2430, href);
-          } else {
-            leave(1340, href);
-          }
-        });
-        return;
-      }
-
-      fromLabel.textContent = currentName;
-      toLabel.textContent = pageNames[targetFile];
-
-      ready(overlay).then(() => {
-        overlay.classList.remove('active');
-
-        // restart CSS animations reliably
-        void overlay.offsetWidth;
-        overlay.classList.add('active');
-
-        // Hand the last frame (transition-05) over to the destination's
-        // entrance curtain so there is no black frame between them.
-        try { sessionStorage.setItem('ptEnter', '1'); } catch (e) {}
-
-        // Navigate once frame 5 has fully covered the screen (~1.18s) plus a beat.
-        leave(1400, href);
+        root.appendChild(strips);
+        root.classList.add('strip-sequence', 'active');
+        const splitSlide = (slide, delay) => {
+          const left = slide.querySelector('.transition-tear-left');
+          const right = slide.querySelector('.transition-tear-right');
+          const options = {duration:450, delay, easing:'cubic-bezier(.42,0,.58,1)', fill:'forwards'};
+          const a = left.animate([{transform:'translateX(0)'}, {transform:'translateX(-50%)'}], options);
+          const b = right.animate([{transform:'translateX(0)'}, {transform:'translateX(50%)'}], options);
+          return Promise.all([a.finished.catch(() => {}), b.finished.catch(() => {})]);
+        };
+        (async () => {
+          const entrance = strips.animate([{opacity:0}, {opacity:1}], {duration:125, easing:'ease-out', fill:'both'});
+          await entrance.finished.catch(() => {});
+          preview.classList.add('is-visible');
+          window.dispatchEvent(new Event('page:leave'));
+          // Begin each tear while the previous image is still opening.
+          const tears = slides.slice(0, -1).map((slide, index) => splitSlide(slide, index * 225));
+          await Promise.all(tears);
+          // Hold the final image, then reveal the next page from both sides.
+          await new Promise(resolve => setTimeout(resolve, 700));
+          const lastSlide = slides[slides.length - 1];
+          const reveal = lastSlide.animate([
+            {clipPath:'inset(0 0 0 0)'},
+            {clipPath:'inset(0 50% 0 50%)'}
+          ], {duration:590, easing:'cubic-bezier(.55,0,.2,1)', fill:'forwards'});
+          await reveal.finished.catch(() => {});
+          try { sessionStorage.setItem('wcInstant', '1'); } catch (e) {}
+          window.location.href = href;
+        })();
       });
     });
   });

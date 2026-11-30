@@ -19,8 +19,9 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <script>try{var d=document.documentElement;if(sessionStorage.getItem('hwTear')==='1'){d.classList.add('hw-tear-pending');sessionStorage.removeItem('hwTear');}if(sessionStorage.getItem('wcSplit')==='1'){d.classList.add('wc-split-pending');sessionStorage.removeItem('wcSplit');}if(sessionStorage.getItem('ptEnter')==='1'){d.classList.add('pt-enter');sessionStorage.removeItem('ptEnter');}}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=172">
+  <script>try{var d=document.documentElement;if(sessionStorage.getItem('wcInstant')==='1'){d.classList.add('wc-instant');sessionStorage.removeItem('wcInstant');}if(sessionStorage.getItem('hwTear')==='1'){d.classList.add('hw-tear-pending');sessionStorage.removeItem('hwTear');}if(sessionStorage.getItem('wcSplit')==='1'){d.classList.add('wc-split-pending');sessionStorage.removeItem('wcSplit');}if(sessionStorage.getItem('ptEnter')==='1'){d.classList.add('pt-enter');sessionStorage.removeItem('ptEnter');}}catch(e){}</script>
+  <link rel="stylesheet" href="style.css?v=186">
+  <link rel="stylesheet" href="works-gallery.css?v=5">
 </head>
 <body class="works-page">
 
@@ -88,9 +89,8 @@
 </div>
 
 <header class="topbar">
-  <div class="brand-static">TanTamTrang</div>
+  <a class="brand-static" href="index.html" aria-label="TanTamTrang — Home" data-text="TanTamTrang">TanTamTrang</a>
   <nav class="topnav">
-    <a href="index.html">Home</a>
     <a href="works.html" class="active">Works</a>
     <a href="contact.html">Contact</a>
     <a href="about.html">About</a>
@@ -98,31 +98,61 @@
   </nav>
 </header>
 
-<main class="works-reel" id="worksReel">
-  <div class="reel-scene" id="reelScene" aria-hidden="true">
-    <div class="reel-ring" id="reelRing"></div>
+<main class="work-index">
+  <div class="work-index-heading">
+    <div><h1>Works<span>.</span></h1></div>
   </div>
-  <div class="reel-scroll-spacer" aria-hidden="true"></div>
+  <div class="work-gallery-wrap">
+    <div class="work-gallery" aria-label="Work categories">
+      <a class="work-tile" href="3d-video.html" aria-label="Explore 3D / Video">
+        <span class="work-number">(01)</span>
+        <span class="work-image"><img src="images/dino-01.jpg" alt="" loading="eager" decoding="async"><span class="work-open" aria-hidden="true">↗</span></span>
+        <span class="work-name">3D / Video</span><span class="work-type">Motion / 3D</span>
+      </a>
+      <a class="work-tile" href="poster.html" aria-label="Explore Poster">
+        <span class="work-number">(02)</span>
+        <span class="work-image"><img src="images/trungthu-works-poster.png" alt="" loading="eager" decoding="async"><span class="work-open" aria-hidden="true">↗</span></span>
+        <span class="work-name">Poster</span><span class="work-type">Graphic design</span>
+      </a>
+      <a class="work-tile" href="typography.html" aria-label="Explore Typography">
+        <span class="work-number">(03)</span>
+        <span class="work-image"><img src="images/book/p02.jpg" alt="" loading="eager" decoding="async"><span class="work-open" aria-hidden="true">↗</span></span>
+        <span class="work-name">Typography</span><span class="work-type">Editorial / Type</span>
+      </a>
+      <a class="work-tile" href="photography.html" aria-label="Explore Photography">
+        <span class="work-number">(04)</span>
+        <span class="work-image"><img src="images/spider-bw.jpg" alt="" loading="eager" decoding="async"><span class="work-open" aria-hidden="true">↗</span></span>
+        <span class="work-name">Photography</span><span class="work-type">Photography</span>
+      </a>
+      <a class="work-tile" href="calendar.html" aria-label="Explore Calendar">
+        <span class="work-number">(05)</span>
+        <span class="work-image"><img src="images/calendar-works.gif" alt="" loading="eager" decoding="async"><span class="work-open" aria-hidden="true">↗</span></span>
+        <span class="work-name">Calendar</span><span class="work-type">Print / Calendar</span>
+      </a>
+      <a class="work-tile" href="digital-art.html" aria-label="Explore Digital Art">
+        <span class="work-number">(06)</span>
+        <span class="work-image"><img src="images/digital-art-05.png" alt="" loading="lazy" decoding="async"><span class="work-open" aria-hidden="true">↗</span></span>
+        <span class="work-name">Digital Art</span><span class="work-type">Illustration / Digital</span>
+      </a>
+      <a class="work-tile" href="experience-design.html" aria-label="Explore Experience Design">
+        <span class="work-number">(07)</span>
+        <span class="work-image"><img src="images/ex-works.png" alt="" loading="lazy" decoding="async"><span class="work-open" aria-hidden="true">↗</span></span>
+        <span class="work-name">Experience Design</span><span class="work-type">Interactive / Experience</span>
+      </a>
+      <a class="work-tile" href="card-design.html" aria-label="Explore Card Design">
+        <span class="work-number">(08)</span>
+        <span class="work-image"><span class="work-placeholder" aria-hidden="true">08<span>TTT</span></span><span class="work-open" aria-hidden="true">↗</span></span>
+        <span class="work-name">Card Design</span><span class="work-type">Print / Card</span>
+      </a>
+      <a class="work-tile" href="packaging-design.html" aria-label="Explore Packaging Design">
+        <span class="work-number">(09)</span>
+        <span class="work-image"><span class="work-placeholder" aria-hidden="true">09<span>TTT</span></span><span class="work-open" aria-hidden="true">↗</span></span>
+        <span class="work-name">Packaging Design</span><span class="work-type">Print / Form</span>
+      </a>
+    </div>
+  </div>
 </main>
-
-<!-- Fixed furniture around the reel. Deliberately OUTSIDE <main class="works-reel">:
-     the reel claims pointerdown on itself to drive the drag, and a press that
-     ends without moving is read as a tap on the centred work and navigates. A
-     pager dot living inside it would therefore open a page instead of turning
-     the ring. Out here the reel's listener never sees these at all. -->
-<div class="reel-ghost" aria-hidden="true"><span class="reel-ghost-word" id="reelGhostWord"><span class="reel-ghost-sharp"></span><span class="reel-ghost-blur"></span></span></div>
-<div class="reel-stage" aria-hidden="true"></div>
-<canvas class="reel-reflect" id="reelReflect" aria-hidden="true"></canvas>
-
-<!-- The arrows stand on either side of the frames rather than inside the
-     pager: a position:fixed child of the pager would be placed against the
-     pager itself, because its translateX() makes it the containing block. -->
-<button class="reel-arrow reel-arrow-prev" type="button" data-step="-1" aria-label="Previous work">&#8249;</button>
-<button class="reel-arrow reel-arrow-next" type="button" data-step="1" aria-label="Next work">&#8250;</button>
-<nav class="reel-pager" id="reelPager" aria-label="Works">
-  <span class="reel-dots" id="reelDots"></span>
-</nav>
-
-<script src="script.js?v=172"></script>
+<script src="works-gallery.js?v=6"></script>
+<script src="script.js?v=195"></script>
 </body>
 </html>

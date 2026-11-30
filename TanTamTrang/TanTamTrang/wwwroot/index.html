@@ -20,13 +20,13 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <script>try{if(sessionStorage.getItem('ptEnter')==='1'){document.documentElement.classList.add('pt-enter');sessionStorage.removeItem('ptEnter');}}catch(e){}</script>
+  <script>try{if(sessionStorage.getItem('wcInstant')==='1'){document.documentElement.classList.add('wc-instant');sessionStorage.removeItem('wcInstant');}if(sessionStorage.getItem('ptEnter')==='1'){document.documentElement.classList.add('pt-enter');sessionStorage.removeItem('ptEnter');}}catch(e){}</script>
   <!-- The intro plays once per visit: switched on here, before first paint,
        only when it has not played yet this session (add ?intro to the address
        to see it again). Without script it simply never appears; and if the
        main script never arrives, it is switched off again after a few seconds. -->
-  <script>(function(){var d=document.documentElement,seen=false;try{seen=sessionStorage.getItem('tttIntroSeen')==='1';}catch(e){}if(seen&&!/[?&]intro\b/.test(location.search))return;d.classList.add('intro-on');setTimeout(function(){if(!window.introStarted&&!window.introFinished)d.classList.remove('intro-on');},9000);})();</script>
-  <link rel="stylesheet" href="style.css?v=172">
+  <script>(function(){if(window.self!==window.top)return;var d=document.documentElement,seen=false;try{seen=sessionStorage.getItem('tttIntroSeen')==='1';}catch(e){}if(seen&&!/[?&]intro\b/.test(location.search))return;d.classList.add('intro-on');setTimeout(function(){if(!window.introStarted&&!window.introFinished)d.classList.remove('intro-on');},9000);})();</script>
+  <link rel="stylesheet" href="style.css?v=186">
 </head>
 
 <body class="home-video-body">
@@ -72,7 +72,6 @@
     <div class="iv-card"><video class="iv-clip" data-src="media/intro/video-home.mp4" poster="images/poster/video-home.jpg" muted playsinline preload="none"></video></div>
     <div class="iv-card iv-hero-card"><video class="iv-clip iv-hero" data-src="media/intro/bugs-home.mp4" poster="images/poster/bugs-home.jpg" muted loop playsinline preload="none"></video></div>
   </div>
-  <button class="intro-skip" id="introSkip" type="button">Skip intro</button>
 
   <div class="page-transition" id="pageTransition" aria-hidden="true" data-nosnippet>
     <div class="transition-frame transition-frame-1"></div>
@@ -104,9 +103,8 @@
   </div>
 
   <header class="topbar">
-    <div class="brand-static">TanTamTrang</div>
+    <a class="brand-static" href="index.html" aria-label="TanTamTrang — Home" data-text="TanTamTrang" aria-current="page">TanTamTrang</a>
     <nav class="topnav">
-      <a href="index.html" class="active">Home</a>
       <a href="works.html">Works</a>
       <a href="contact.html">Contact</a>
       <a href="about.html">About</a>
@@ -233,7 +231,7 @@
   <!-- Library for the intro -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 
-  <script src="script.js?v=172"></script>
+  <script src="script.js?v=195"></script>
 </body>
 
 </html>
