@@ -1098,7 +1098,7 @@ function refetchClip(v, base, st) {
      page at all (libraries blocked, a re-entry that skipped it) there is
      nothing to wait for, and the hard stop guarantees the reel is never
      left frozen because the intro failed to say it was done. */
-  const introLayer = document.getElementById('canvas-container');
+  const introLayer = document.getElementById('homeIntro');
   if (!introLayer || getComputedStyle(introLayer).display === 'none') {
     setTimeout(armGlide, HOLD_MS);
   } else {
@@ -1110,28 +1110,6 @@ function refetchClip(v, base, st) {
     setTimeout(() => { clearInterval(waitIntro); armGlide(); }, 26000);
   }
 
-  /* The intro's final act is bugs-home filling the frame, and slide 0 is
-     that same clip — so put the two on the same frame just before the
-     dissolve starts. Both frame it the same way and in the same place, so once
-     the timecodes agree the cross-fade reads as one continuous shot
-     instead of a cut to another take. */
-  window.addEventListener('intro:handoff', (e) => {
-    center();                                  // park exactly on slide 0
-    const v = slides[0] && slides[0]._video;
-    const t = e.detail && e.detail.time;
-    if (!v || typeof t !== 'number' || !isFinite(t)) return;
-    if (v.readyState < 2 || !v.duration || t < 0 || t >= v.duration) return;
-    // Only jump to a point already downloaded: a seek that has to go and
-    // fetch would stall on a blank frame, which is far worse than being a
-    // couple of seconds out on a shot that looks the same either way.
-    let ready = false;
-    for (let i = 0; i < v.buffered.length; i++) {
-      if (t >= v.buffered.start(i) && t <= v.buffered.end(i) - 0.15) { ready = true; break; }
-    }
-    if (!ready) return;
-    if (Math.abs(v.currentTime - t) > 0.12) v.currentTime = t;
-    safePlay(v);
-  });
 
   center();
   // viewport height isn't final until layout settles — re-centre once it is
@@ -1184,278 +1162,31 @@ function refetchClip(v, base, st) {
 })();
 
 
-/* =========================
-   HOME INTRO
-   About five seconds over black, run on one GSAP timeline:
-     01  0.0-1.0  darkness: film grain, the viewfinder's settings faint at
-                  the edges, REC and a running timecode flickering
-     02  1.0-1.7  the TANTAMTRANG mark glitches in - RGB split, cut bands,
-                  stretched and skewed - and resolves into clean type
-     03  1.8-2.5  it blinks, on and off, like a light on a bad contact,
-                  and goes out
-     04  2.5-4.4  the clips are laid on a pile one by one, square and
-                  exactly on top of each other - canyon, sea, city,
-                  c-works, poodle, fish, mono, video - and bugs-home last
-     05  4.8-5.6  bugs-home zooms to fill the screen
-     06  5.6-6.1  the homepage takes over on bugs-home, which it opens on,
-                  lined up to the same frame
-   Those are timeline seconds; it plays at TEMPO (1.5x), so about 4s in
-   all.
-   The clips are short cuts (media/intro, 0.6s each at 720p - each plays
-   while it is on top, then holds its frame under the next; bugs-home is
-   the 8s clip the reel is synced to), fetched only when the intro plays.
-   If they are not ready by the last blink, the mark holds, flickering,
-   until they are - three seconds at most. Plays once per visit (the <head>
-   script reads sessionStorage); reduced
-   motion gets a short still reveal. Everything it started - tweens,
-   timers, listeners, videos - is stopped at the end.
-   ========================= */
-const canvasContainer = document.getElementById('canvas-container');
-const INTRO_SEEN_KEY = 'tttIntroSeen';
-
-function markIntroSeen() {
-  try { sessionStorage.setItem(INTRO_SEEN_KEY, '1'); } catch (e) {}
-}
-
-/* Fail-safe: whatever happens to the intro (a stalled timeline, a library
-   that never arrived), never let its black layers sit on the homepage. If
-   the timeline never even started within 10s, dismiss; if it started but
-   is still running after 20s, dismiss then. A background tab freezes the
-   timeline without it being broken, so wait for the visitor there. */
-function dismissIntroLayers() {
-  if (window.introFinished) return;
-  window.introFinished = true;
-  [document.getElementById('canvas-container'),
-   document.getElementById('camcorder-preloader')].forEach((el) => {
-    if (!el || getComputedStyle(el).display === 'none') return;
-    el.style.transition = 'opacity .8s ease';
-    el.style.opacity = '0';
-    setTimeout(() => { el.style.display = 'none'; }, 850);
-  });
-  document.documentElement.classList.remove('intro-lock');
-  markIntroSeen();
-  if (window.__introCleanup) window.__introCleanup();
-}
-(function armIntroFailSafe() {
-  setTimeout(() => {
-    if (window.introStarted || window.introFinished) return;
-    if (document.hidden) { armIntroFailSafe(); return; }
-    dismissIntroLayers();
-  }, 10000);
-})();
-(function armIntroHardStop() {
-  setTimeout(() => {
-    if (window.introFinished) return;
-    if (document.hidden) { armIntroHardStop(); return; }
-    dismissIntroLayers();
-  }, 20000);
-})();
-
+/* HOME — hold the wordmark briefly before revealing the autoplay reel. */
 (function () {
   const root = document.documentElement;
-  const pre = document.getElementById('camcorder-preloader');
-  const introOn = root.classList.contains('intro-on');
-
-  // Not this time (already played this visit, or no script ran in <head>):
-  // the layers are hidden by the stylesheet; just tell the reel to go.
-  if (!introOn || !canvasContainer || !pre) {
-    window.introFinished = true;
-    return;
-  }
-  if (!window.gsap) {
-    // the animation library is blocked or offline: show the homepage
-    root.classList.remove('intro-on');
-    window.introFinished = true;
-    markIntroSeen();
-    return;
-  }
-
-  // the viewfinder and the REC caption are optional: if one has been taken
-  // out of the page, the timeline animates a stand-in nobody sees
-  const hud = document.getElementById('camHud') || document.createElement('div');
-  const logo = document.getElementById('igLogo');
-  const rec = document.getElementById('igRec') || document.createElement('p');
-  const tcEl = document.getElementById('igTc');
-  const tEl = document.getElementById('camTime');
-  const dEl = document.getElementById('camDate');
-  const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const INTRO_CLIP_OFFSET = 0.5;   // bugs-home here was cut 0.5s into the reel's master
-  const STEP = 0.24;               // between one sheet landing and the next
-  const CUTS_AT = 2.5;             // the first sheet lands
-  const TEMPO = 1.5;               // playback speed of the whole timeline (times above are before it)
-  const HOLD_AT = 2.3;             // where the mark waits, if the clips are late
-  const HOLD_MAX = 3000;
+  const intro = document.getElementById('homeIntro');
+  if (!intro || !root.classList.contains('intro-on')) return;
 
   root.classList.add('intro-lock');
-  window.introStarted = true;      // tell the fail-safe the intro is live
-
-  // ---- the clips, in the order they cut; bugs-home is last
-  const clips = [...canvasContainer.querySelectorAll('.iv-clip')];
-  const hero = canvasContainer.querySelector('.iv-hero');
-
-  // ---- the viewfinder's clock, and the caption's timecode (25 fps)
-  const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-  const pad = (n) => String(n).padStart(2, '0');
-  function clock() {
-    const d = new Date();
-    const hr = d.getHours();
-    if (tEl) tEl.textContent = (hr < 12 ? 'AM ' : 'PM ') + pad(hr % 12 || 12) + ' : ' + pad(d.getMinutes()) + ' : ' + pad(d.getSeconds());
-    if (dEl) dEl.textContent = MONTHS[d.getMonth()] + '. ' + pad(d.getDate()) + ' ' + d.getFullYear();
-  }
-  clock();
-  const t0 = performance.now();
-  const timers = [
-    setInterval(clock, 1000),
-    setInterval(() => {
-      if (!tcEl) return;
-      const f = Math.floor((performance.now() - t0) / 40);
-      tcEl.textContent = '00:' + pad(Math.floor(f / 1500) % 60) + ':' + pad(Math.floor(f / 25) % 60) + ':' + pad(f % 25);
-    }, 40)
-  ];
-
-  let tl = null;
-  let done = false;
-
-  window.__introCleanup = function () {
-    timers.forEach(clearInterval);
-    if (tl) tl.kill();
-    clips.forEach((v) => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} });
-  };
+  window.introStarted = true;
+  const timer = setTimeout(async () => {
+    if (typeof intro.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      await intro.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 320, easing: 'ease-out', fill: 'forwards'
+      }).finished.catch(() => {});
+    }
+    finish();
+  }, 2000);
+  window.addEventListener('pagehide', finish, { once: true });
 
   function finish() {
-    if (done) return;
-    done = true;
+    clearTimeout(timer);
+    window.removeEventListener('pagehide', finish);
+    root.classList.remove('intro-on', 'intro-lock');
     window.introFinished = true;
-    canvasContainer.style.display = 'none';
-    pre.style.display = 'none';
-    root.classList.remove('intro-lock');
-    markIntroSeen();
-    window.__introCleanup();
+    try { sessionStorage.setItem('tttIntroSeen', '1'); } catch (e) {}
   }
-
-  // the reel lines its first clip up with the frame bugs-home is showing
-  let handed = false;
-  function handoff() {
-    if (handed) return;
-    handed = true;
-    window.dispatchEvent(new CustomEvent('intro:handoff', {
-      detail: {
-        time: hero && isFinite(hero.currentTime) && hero.currentTime > 0
-          ? hero.currentTime + INTRO_CLIP_OFFSET : null
-      }
-    }));
-  }
-
-  // ---------------------------------------------------------------- reduced motion
-  if (reduce) {
-    gsap.set(logo, { opacity: 1 });
-    gsap.set(hud, { opacity: 0.35 });
-    tl = gsap.timeline()
-      .add(handoff, 1.3)
-      .to([pre, canvasContainer], { opacity: 0, duration: 0.5 }, 1.3)
-      .add(finish);
-    return;
-  }
-
-  // ---- fetch the clips now. A short play and pause makes the phones that
-  //      ignore preload (iOS) buffer them too.
-  const play = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); return p; };
-  clips.forEach((v) => {
-    v.muted = true;
-    v.preload = 'auto';
-    v.src = v.dataset.src;
-    const p = play(v);
-    if (p && p.then) p.then(() => { if (!handed && v.dataset.live !== '1') { v.pause(); v.currentTime = 0; } }, () => {});
-  });
-  const ready = (v) => v.readyState >= 3 || !!v.error;
-
-  // If the clips are still on their way at the last blink, hold the mark
-  // there, flickering, until they are - or HOLD_MAX has passed.
-  function holdForClips() {
-    if (clips.every(ready)) return;
-    tl.pause();
-    logo.classList.add('is-flicker');
-    const since = performance.now();
-    const wait = setInterval(() => {
-      if (done) { clearInterval(wait); return; }   // skipped: never restart it
-      if (!clips.every(ready) && performance.now() - since < HOLD_MAX) return;
-      clearInterval(wait);
-      logo.classList.remove('is-flicker');
-      tl.resume();
-    }, 50);
-    timers.push(wait);
-  }
-  // each clip starts rolling a moment before it lands, and stops once the
-  // next sheet covers it; bugs-home rolls from the hold on, into the homepage
-  function roll(v) { v.dataset.live = '1'; v.currentTime = 0; play(v); }
-
-  // ---------------------------------------------------------------- the timeline
-  gsap.set(logo, { opacity: 0, scaleX: 1.35, skewX: -14, '--split': '18px' });
-  gsap.set(hud, { opacity: 0 });
-  gsap.set(rec, { opacity: 0 });
-  const cards = clips.map((v) => v.parentNode);
-  const heroCard = hero.parentNode;
-  gsap.set(cards, { xPercent: -50, yPercent: -50, autoAlpha: 0 });
-
-  tl = gsap.timeline();
-  // 01 - darkness: grain, faint viewfinder, flickering caption
-  tl.to(hud, { opacity: 0.45, duration: 0.6, ease: 'steps(6)' }, 0.1)
-    .to(rec, { opacity: 0.75, duration: 0.25, ease: 'steps(3)', onComplete: () => rec.classList.add('is-flicker') }, 0.25)
-
-  // 02 - the mark: glitches in, the split and stretch collapse, it settles clean
-    .add(() => logo.classList.add('is-glitch'), 1.0)
-    .to(logo, { opacity: 1, duration: 0.5, ease: 'steps(7)' }, 1.0)
-    .to(logo, { scaleX: 1, skewX: 0, '--split': '0px', duration: 0.65, ease: 'expo.out' }, 1.05)
-    .add(() => logo.classList.remove('is-glitch'), 1.7)
-
-  // 03 - it blinks out: off, on, off, on (splitting), off, on... and out
-    .set(logo, { opacity: 0 }, 1.8)
-    .set(logo, { opacity: 1 }, 1.88)
-    .set(logo, { opacity: 0 }, 1.98)
-    .set(logo, { opacity: 1 }, 2.04)
-    .add(() => logo.classList.add('is-glitch'), 2.04)
-    .add(() => logo.classList.remove('is-glitch'), 2.14)
-    .set(logo, { opacity: 0 }, 2.16)
-    .set(logo, { opacity: 1 }, 2.22)
-    .add(() => hero && roll(hero), HOLD_AT - 0.01)
-    .add(holdForClips, HOLD_AT)
-    .set(logo, { opacity: 0 }, 2.38)
-    .set(logo, { opacity: 1 }, 2.43)
-    .set(logo, { opacity: 0 }, 2.46)
-    .add(() => rec.classList.remove('is-flicker'), 2.46)   // the flicker would hold it up
-    .set([hud, rec], { opacity: 0 }, 2.46);
-
-  // 04 - the pile: each sheet drops square onto it from just above the
-  //      camera and lands exactly on the one before; bugs-home last
-  let t = CUTS_AT;
-  tl.set(pre, { display: 'none' }, t);
-  cards.forEach((card, i) => {
-    const v = clips[i];
-    const last = v === hero;
-    if (!last) tl.add(() => roll(v), Math.max(HOLD_AT + 0.02, t - 0.1));
-    tl.fromTo(card, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08, ease: 'none', immediateRender: false }, t)
-      .fromTo(card, { scale: 1.25 }, { scale: 1, duration: 0.34, ease: 'power3.out', immediateRender: false }, t);
-    if (!last) tl.add(() => v.pause(), t + STEP + 0.12);
-    t += STEP;
-  });
-
-  // 05 - bugs-home zooms until it fills the screen, and
-  //      the pile under it fades
-  const landed = t - STEP;
-  const ZOOM_AT = landed + 0.4;
-  const ZOOM = 0.75;
-  // The cards already cover the viewport; retain a subtle final push-in.
-  function fill() { return 1.06; }
-  tl.to(heroCard, { scale: fill, boxShadow: 'none', duration: ZOOM, ease: 'expo.inOut' }, ZOOM_AT)
-    .to(cards.filter((c) => c !== heroCard), { autoAlpha: 0, duration: 0.3 }, ZOOM_AT + ZOOM * 0.55);
-
-  // 06 - the homepage takes over on that same clip
-  t = ZOOM_AT + ZOOM + 0.05;
-  tl.add(handoff, t)
-    .to(canvasContainer, { opacity: 0, duration: 0.5, ease: 'power2.inOut' }, t)
-    .add(finish);
-  // and the whole of it runs a third faster than it is written
-  tl.timeScale(TEMPO);
 })();
 
 
@@ -1506,6 +1237,7 @@ function dismissIntroLayers() {
   };
 
   const currentName = pageNames[currentFile] || document.title.split(' - ')[0].toUpperCase() || 'PAGE';
+  const isProjectPage = Boolean(pageNames[currentFile]) && !['index.html', 'works.html', 'contact.html', 'about.html', 'my-story.html'].includes(currentFile);
 
   /* Decode the pictures a transition will show before it shows them. Frames
      this size are otherwise decoded the first time they are painted, which on
@@ -1514,10 +1246,16 @@ function dismissIntroLayers() {
      about to play is given a moment - never more than a quarter of a second -
      to finish first. */
   const decodes = new Map();   // url -> promise of the decoded image, kept alive here
+  const transitionFinalPhotos = [
+    'images/photo/p24.jpg',
+    'images/photography-18.jpg',
+    'images/photography-19.jpg',
+    'images/photography-20.jpg'
+  ];
   const transitionPhotoPool = [
     ...Array.from({length:24}, (_, i) => `images/photography-${String(i + 1).padStart(2, '0')}.jpg`),
     ...Array.from({length:24}, (_, i) => `images/photo/p${i + 1}.jpg`)
-  ];
+  ].filter(url => !transitionFinalPhotos.includes(url));
   let previousPhotos = [];
   function chooseTransitionPhotos() {
     let previous = previousPhotos;
@@ -1530,7 +1268,9 @@ function dismissIntroLayers() {
       const j = Math.floor(Math.random() * (i + 1));
       [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
     }
-    const selected = candidates.slice(0, 7);
+    const previousFinalIndex = transitionFinalPhotos.indexOf(previous[previous.length - 1]);
+    const finalPhoto = transitionFinalPhotos[(previousFinalIndex + 1) % transitionFinalPhotos.length];
+    const selected = [...candidates.slice(0, 6), finalPhoto];
     previousPhotos = selected;
     try { sessionStorage.setItem('transitionRecentPhotos', JSON.stringify(selected)); } catch (e) {}
     return selected;
@@ -1600,6 +1340,7 @@ function dismissIntroLayers() {
   }
 
   document.querySelectorAll('a[href]').forEach(link => {
+    if (currentFile === 'works.html' && link.matches('.work-gallery .work-tile')) return;
     const href = link.getAttribute('href');
 
     if (
@@ -1630,12 +1371,16 @@ function dismissIntroLayers() {
 
     link.addEventListener('click', e => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.hasAttribute('download')) return;
+      if (isProjectPage && targetFile === 'works.html') {
+        try { sessionStorage.setItem('wcInstant', '1'); } catch (e) {}
+        return;
+      }
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       e.preventDefault();
       if (leaving) return;        // one transition at a time
       leaving = true;
 
-      // Select seven unique photos for every page transition.
+      // Six random photos lead into the rotating final frame.
       const selectedPhotos = chooseTransitionPhotos();
       const root = transitionRoot;
       const isHw = root === hwOverlay;
@@ -3375,7 +3120,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const PAGES = [];
     for (let i = from; i <= to; i++) PAGES.push(prefix + String(i).padStart(2, '0') + '.jpg');
     const SPREADS = [];
-    for (let i = 0; i + 1 < PAGES.length; i += 2) SPREADS.push({ left: PAGES[i], right: PAGES[i + 1] });
+    if (book.hasAttribute('data-spread-images')) {
+      PAGES.forEach(src => SPREADS.push({ left: src, right: src }));
+    } else {
+      for (let i = 0; i + 1 < PAGES.length; i += 2) SPREADS.push({ left: PAGES[i], right: PAGES[i + 1] });
+    }
     const N = SPREADS.length;
     if (N < 4) return;                       // need >= 4 spreads for the 4-leaf recycle
     if (totalEl) totalEl.textContent = String(N).padStart(2, '0');
