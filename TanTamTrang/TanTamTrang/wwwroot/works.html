@@ -20,8 +20,8 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <script>try{var d=document.documentElement;if(sessionStorage.getItem('wcInstant')==='1'){d.classList.add('wc-instant');sessionStorage.removeItem('wcInstant');}if(sessionStorage.getItem('hwTear')==='1'){d.classList.add('hw-tear-pending');sessionStorage.removeItem('hwTear');}if(sessionStorage.getItem('wcSplit')==='1'){d.classList.add('wc-split-pending');sessionStorage.removeItem('wcSplit');}if(sessionStorage.getItem('ptEnter')==='1'){d.classList.add('pt-enter');sessionStorage.removeItem('ptEnter');}}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=186">
-  <link rel="stylesheet" href="works-gallery.css?v=11">
+  <link rel="stylesheet" href="style.css?v=220">
+  <link rel="stylesheet" href="works-gallery.css?v=14">
 </head>
 <body class="works-page">
 
@@ -91,7 +91,7 @@
 <header class="topbar">
   <a class="brand-static" href="index.html" aria-label="TanTamTrang — Home" data-text="TanTamTrang">TanTamTrang</a>
   <nav class="topnav">
-    <a href="works.html" class="active">Works</a>
+    <a href="works.html" class="active" aria-current="page">Works</a>
     <a href="contact.html">Contact</a>
     <a href="about.html">About</a>
     <a href="my-story.html">My Story</a>
@@ -99,33 +99,81 @@
 </header>
 
 <main class="work-index">
-  <h1>Studies in Form</h1>
-  <div class="work-layout">
-    <nav class="work-gallery" aria-label="Work categories">
-      <a class="work-tile" href="3d-video.html"><span class="work-name">3D / Video</span><span class="work-arrow" aria-hidden="true">↗</span></a>
-      <a class="work-tile" href="poster.html"><span class="work-name">Poster</span><span class="work-arrow" aria-hidden="true">↗</span></a>
-      <a class="work-tile" href="typography.html"><span class="work-name">Typography</span><span class="work-arrow" aria-hidden="true">↗</span></a>
-      <a class="work-tile" href="photography.html"><span class="work-name">Photography</span><span class="work-arrow" aria-hidden="true">↗</span></a>
-      <a class="work-tile" href="calendar.html"><span class="work-name">Calendar</span><span class="work-arrow" aria-hidden="true">↗</span></a>
-      <a class="work-tile" href="digital-art.html"><span class="work-name">Digital Art</span><span class="work-arrow" aria-hidden="true">↗</span></a>
-      <a class="work-tile" href="experience-design.html"><span class="work-name">Experience Design</span><span class="work-arrow" aria-hidden="true">↗</span></a>
-      <a class="work-tile" href="card-design.html"><span class="work-name">Card Design</span><span class="work-arrow" aria-hidden="true">↗</span></a>
-      <a class="work-tile" href="packaging-design.html"><span class="work-name">Packaging Design</span><span class="work-arrow" aria-hidden="true">↗</span></a>
-    </nav>
-    <div class="works-project-preview" aria-hidden="true">
-      <div class="work-frame is-active"><img src="images/dino-01.jpg" alt="" loading="eager" decoding="async"></div>
-      <div class="work-frame"><img src="images/trungthu-works-poster.png" alt="" loading="eager" decoding="async"></div>
-      <div class="work-frame"><img src="images/book/p02.jpg" alt="" loading="eager" decoding="async"></div>
-      <div class="work-frame"><img src="images/spider-bw.jpg" alt="" loading="eager" decoding="async"></div>
-      <div class="work-frame"><img src="images/calendar-works.gif" alt="" loading="eager" decoding="async"></div>
-      <div class="work-frame"><img src="images/digital-art-05.png" alt="" loading="eager" decoding="async"></div>
-      <div class="work-frame"><img src="images/ex-works.png" alt="" loading="eager" decoding="async"></div>
-      <div class="work-frame"><span class="work-preview-type">Card Design</span></div>
-      <div class="work-frame"><span class="work-preview-type is-packaging">Packaging Design</span></div>
-    </div>
-  </div>
+  <h1>Works</h1>
+
+  <nav class="work-gallery" aria-label="Work categories">
+    <a class="work-tile is-active" href="3d-video.html"><span class="work-name">3D / Video</span></a>
+    <a class="work-tile" href="poster.html"><span class="work-name">Poster</span></a>
+    <a class="work-tile" href="typography.html"><span class="work-name">Typography</span></a>
+    <a class="work-tile" href="photography.html"><span class="work-name">Photography</span></a>
+    <a class="work-tile" href="calendar.html"><span class="work-name">Calendar</span></a>
+    <a class="work-tile" href="digital-art.html"><span class="work-name">Digital Art</span></a>
+    <a class="work-tile" href="experience-design.html"><span class="work-name">Experience Design</span></a>
+    <a class="work-tile" href="card-design.html"><span class="work-name">Card Design</span></a>
+    <a class="work-tile" href="packaging-design.html"><span class="work-name">Packaging Design</span></a>
+  </nav>
+
+  <section class="work-viewer" aria-label="Selected work" aria-roledescription="carousel">
+    <a class="work-open" href="3d-video.html" aria-label="Open 3D / Video">
+      <div class="work-stage" aria-hidden="true">
+        <div class="work-frame work-fire is-active" data-title="Fire Ball">
+          <video poster="images/poster/fire-ball.jpg" src="media/intro/fire-ball.mp4" muted playsinline loop preload="none" disablepictureinpicture></video>
+        </div>
+        <div class="work-frame work-posters" data-title="Vui cùng Trung Thu">
+          <div class="work-prints">
+            <img class="work-print-left" src="images/poster-grid/made-in-vietnam.jpg" alt="" decoding="async">
+            <img class="work-print-right" src="images/poster-grid/octopus.jpg" alt="" decoding="async">
+            <img class="work-cover" src="images/poster-grid/trungthu.jpg" alt="" decoding="async">
+          </div>
+        </div>
+        <div class="work-frame work-type" data-title="Esquire">
+          <div class="work-spread">
+            <img class="work-cover" src="images/book/p02.jpg" alt="" decoding="async">
+            <img src="images/book/p03.jpg" alt="" decoding="async">
+          </div>
+        </div>
+        <div class="work-frame work-photo" data-title="Animals">
+          <img class="work-cover" src="images/photo/p13.jpg" alt="" decoding="async">
+        </div>
+        <div class="work-frame work-calendar" data-title="Animated Calendar">
+          <img class="work-cover" src="images/poster/works-calendar.jpg" data-motion="images/calendar-works.gif" alt="" decoding="async">
+        </div>
+        <div class="work-frame work-digital" data-title="Night Valley">
+          <img class="work-cover" src="images/digital-art-05.png" alt="" decoding="async">
+        </div>
+        <div class="work-frame work-experience" data-title="Earth-Admin / Mars-Local">
+          <img class="work-cover" src="images/ex-works.png" alt="" decoding="async">
+        </div>
+        <div class="work-frame work-cards" data-title="Card Design" data-pending>
+          <svg class="work-cover" viewBox="0 0 440 340" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <g transform="rotate(-20 220 275)">
+              <rect x="124" y="42" width="161" height="227" rx="11" fill="#111"/>
+              <path d="m140 56 6 9-6 9-6-9Z" fill="currentColor" stroke="none"/>
+            </g>
+            <g transform="rotate(1 220 275)">
+              <rect x="139" y="42" width="161" height="227" rx="11" fill="#111"/>
+            </g>
+            <g transform="rotate(21 220 275)">
+              <rect x="154" y="42" width="161" height="227" rx="11" fill="#111"/>
+              <path d="m234.5 106 34 49.5-34 49.5-34-49.5Z M172 56l6 9-6 9-6-9Z M297 237l6 9-6 9-6-9Z" fill="#fa422f" stroke="none"/>
+            </g>
+          </svg>
+        </div>
+        <div class="work-frame work-pack" data-title="Packaging Design" data-pending>
+          <svg class="work-cover" viewBox="0 0 440 340" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="m220 65 112 56v117l-112 56-112-56V121Zm0 229V177l112-56M220 177l-112-56"/>
+            <path d="M108 121 68 77 180 21 220 65Z M220 65 260 21 372 77 332 121Z" fill="#151515"/>
+            <path d="m108 121-43 49 112 56 43-49 43 49 112-56-43-49-112 56Z" fill="#171717"/>
+            <path d="m220 177 112-56 43 49-112 56Z" fill="#f3402d" stroke="#f3402d"/>
+          </svg>
+        </div>
+      </div>
+    </a>
+    <button class="work-play" type="button" hidden>Pause slideshow</button>
+    <span class="work-announcement" role="status"></span>
+  </section>
 </main>
-<script src="works-gallery.js?v=9"></script>
-<script src="script.js?v=205"></script>
+<script src="works-gallery.js?v=12"></script>
+<script src="script.js?v=211"></script>
 </body>
 </html>

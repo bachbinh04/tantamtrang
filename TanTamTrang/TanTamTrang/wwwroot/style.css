@@ -151,13 +151,13 @@ img{max-width:100%;display:block}
 /* EXPERIENCE DESIGN (Works sub-page): the case study as a column of pages,
    each at its own proportion - these are laid-out spreads, so nothing is
    cropped. */
-/* EXPERIENCE DESIGN — four project buttons under the title; the one chosen
+/* EXPERIENCE DESIGN — project buttons under the title; the one chosen
    turns white and its case study opens beneath them. */
 .ed-menu{
   max-width:1240px;
   margin:0 auto clamp(40px,7vh,80px);
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(5,minmax(0,1fr));
   gap:clamp(10px,1.2vw,18px);
 }
 .ed-tab{
@@ -239,6 +239,7 @@ img{max-width:100%;display:block}
 }
 @media(max-width:900px){
   .ed-menu{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ed-tab:last-child:nth-child(odd){ grid-column:1 / -1; }
 }
 @media(max-width:480px){
   .ed-menu{ grid-template-columns:minmax(0,1fr); }
@@ -1592,18 +1593,6 @@ html.lb-lock body{ overflow:hidden; }
   line-height:.85;
   text-transform:uppercase;
   white-space:nowrap;
-  padding-top:.65em;
-}
-.ct-title-rest{
-  position:relative;
-}
-.ct-title-rest img{
-  position:absolute;
-  left:-11%;
-  bottom:calc(50% + .33em);
-  width:100%;
-  height:auto;
-  pointer-events:none;
 }
 .ct-grid{
   display:grid;
@@ -1889,7 +1878,7 @@ html.lb-lock body{ overflow:hidden; }
 .transition-frame-5::before{
   background-image:
     linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.22)),
-    url("images/transition-05.jpg");
+    url("images/transitions/gallery.jpg");
 }
 
 .page-transition.active .transition-frame-1{
@@ -1996,14 +1985,12 @@ html.lb-lock body{ overflow:hidden; }
   background:#050505;
 }
 
-/* Arriving from the default page transition: the curtain shows the SAME
-   last frame image (transition-05) instead of black, so the hand-off is
-   seamless — no extra black frame between the wipe and the page. */
+/* Fallback curtain for the original five-frame wipe. */
 html.pt-enter .page-enter-curtain::before{
   background-color:#050505;
   background-image:
     linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.22)),
-    url("images/transition-05.jpg");
+    url("images/transitions/gallery.jpg");
   background-size:cover;
   background-position:center;
 }
@@ -2564,8 +2551,8 @@ body.home-video-body::-webkit-scrollbar{
 
 /* MAIN TITLE */
 .hs-title {
-  margin: 0 0 16px;
-  font: 700 clamp(48px, 7vw, 110px)/.95 Arial, Helvetica, sans-serif;
+  margin: 0 0 12px;
+  font: 700 clamp(30px, 3.6vw, 58px)/1.02 Arial, Helvetica, sans-serif;
   letter-spacing: -.04em;
   text-transform: uppercase;
 }
@@ -2574,7 +2561,7 @@ body.home-video-body::-webkit-scrollbar{
 .hs-text {
   max-width: 44ch;
   margin: 0;
-  font: 400 clamp(18px, 1.8vw, 26px)/1.5 Arial, Helvetica, sans-serif;
+  font: 400 clamp(15px, 1.25vw, 20px)/1.5 Arial, Helvetica, sans-serif;
 }
 
 .hs-list {
@@ -2747,7 +2734,11 @@ body.home-video-body::-webkit-scrollbar{
   background:#050505;
   pointer-events:none;
 }
-html.intro-on .home-intro{ display:grid; place-items:center; }
+html.intro-on .home-intro{
+  display:grid;
+  place-items:center;
+  pointer-events:auto;
+}
 html.intro-lock,
 html.intro-lock body{ overflow:hidden; }
 
@@ -2756,6 +2747,7 @@ html.intro-lock body{ overflow:hidden; }
   font:900 clamp(24px, 4vw, 58px)/1 Arial, Helvetica, sans-serif;
   letter-spacing:.025em;
   text-transform:uppercase;
+  opacity:0;
 }
 
 /* Short phones: the About / Poster copy tightens up so the cube keeps a

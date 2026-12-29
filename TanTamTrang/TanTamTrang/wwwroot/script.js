@@ -782,7 +782,7 @@ if (aboutPage) {
 
 /* =========================================================
    RELEASE CLIPS — which size, and a fresh link when one runs out
-   Every clip on the site is a GitHub release asset in two sizes: the
+   GitHub release clips are available in two sizes: the
    1080p file under its own name and a 720p copy named -720.mp4, about
    half the weight. Phones and tablets, small windows, and any browser
    saving data or on a slow connection get the 720p copy: on those
@@ -800,7 +800,8 @@ const CLIP_LITE = (function () {
 })();
 
 function clipUrl(url) {
-  return CLIP_LITE && url ? url.replace(/\.mp4(?=$|[?#])/, '-720.mp4') : url;
+  if (!CLIP_LITE || !url?.startsWith('https://github.com/')) return url;
+  return url.replace(/\.mp4(?=$|[?#])/, '-720.mp4');
 }
 
 /* github.com never serves a release asset itself: it redirects to a signed
@@ -880,7 +881,7 @@ function refetchClip(v, base, st) {
     // viewport ever gets (toolbars tucked away). One pixel longer than the
     // spacing, so no hairline ever shows between two clips - the extra pixel
     // on top (see render). Hung below instead, the clip above slide 0 when
-    // the reel comes round (slide 7, later in the page, so drawn over it)
+    // the reel comes round (the last slide, drawn over the first)
     // laid its paused last row across the top of the screen.
     slides.forEach(s => { s.style.height = (slideH + 1) + 'px'; });
   }
@@ -915,7 +916,7 @@ function refetchClip(v, base, st) {
     const v = s._video = s.querySelector('video');
     if (!v) return;
     v.muted = true;
-    s._src = clipUrl(v.getAttribute('src'));   // the 720p copy where that is the one to use
+    s._src = (CLIP_LITE && v.dataset.lite) || clipUrl(v.getAttribute('src'));
     if (s._src !== v.getAttribute('src')) v.src = s._src;
     s._lastTime = 0;
     touch(s);
@@ -1030,15 +1031,9 @@ function refetchClip(v, base, st) {
      after RESUME_MS of stillness the glide picks up again. Delta-timed so
      a hidden tab or a loop hop never causes a jump.
 
-     It stays perfectly still until the intro is off the screen. The intro
-     ends by zooming bugs-home to full frame, and bugs-home is this reel's
-     first slide — so the reel must be parked on that same slide, motionless,
-     when the canvas dissolves away, or the illusion of one continuous shot
-     dies the instant the handover happens. Then it holds only a beat - half a
-     second - and eases up to speed over RAMP_MS rather than snapping into
-     motion. (It used to hold two seconds and take 1.6 more to find its pace,
-     so the reel seemed to sit there long after the intro had gone.)      */
-  const SLIDE_MS = 8000;       // one screen's height every 4s (was 8s)
+     Hold the first clip still until the wordmark fades, then ease
+     into the automatic scroll. */
+  const SLIDE_MS = 8000;       // one screen's height every 8s
   const RESUME_MS = 2600;
   const HOLD_MS = 500;         // stillness after the intro hands the frame over
   const RAMP_MS = 700;         // time to reach full pace from a standstill
@@ -1162,7 +1157,7 @@ function refetchClip(v, base, st) {
 })();
 
 
-/* HOME — hold the wordmark briefly before revealing the autoplay reel. */
+/* HOME — keep the reel still until the wordmark and backdrop have faded. */
 (function () {
   const root = document.documentElement;
   const intro = document.getElementById('homeIntro');
@@ -1170,22 +1165,38 @@ function refetchClip(v, base, st) {
 
   root.classList.add('intro-lock');
   window.introStarted = true;
-  const timer = setTimeout(async () => {
-    if (typeof intro.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      await intro.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 320, easing: 'ease-out', fill: 'forwards'
-      }).finished.catch(() => {});
-    }
-    finish();
-  }, 2000);
+  const word = intro.querySelector('.home-intro-word');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.addEventListener('pagehide', finish, { once: true });
 
+  // Begin on a painted black frame. Keep the reel covered until the word is gone.
+  requestAnimationFrame(async () => {
+    if (window.introFinished) return;
+    try {
+      await word.animate([
+        { opacity: 0, offset: 0 },
+        { opacity: 0, offset: 0.06 },
+        { opacity: 1, offset: 0.44 },
+        { opacity: 1, offset: 0.62 },
+        { opacity: 0, offset: 1 }
+      ], { duration: reduced ? 1500 : 3400, fill: 'both' }).finished;
+      if (window.introFinished) return;
+      await intro.animate([{ opacity: 1 }, { opacity: 0 }], {
+        delay: 100, duration: reduced ? 200 : 550, easing: 'ease-out', fill: 'both'
+      }).finished;
+    } catch (e) {
+      // An interrupted or unsupported animation must never lock the page.
+    } finally {
+      finish();
+    }
+  });
+
   function finish() {
-    clearTimeout(timer);
+    if (window.introFinished) return;
     window.removeEventListener('pagehide', finish);
     root.classList.remove('intro-on', 'intro-lock');
     window.introFinished = true;
-    try { sessionStorage.setItem('tttIntroSeen', '1'); } catch (e) {}
+    try { sessionStorage.setItem('tttIntroSeen', 'fade2'); } catch (e) {}
   }
 })();
 
@@ -1239,42 +1250,53 @@ function refetchClip(v, base, st) {
   const currentName = pageNames[currentFile] || document.title.split(' - ')[0].toUpperCase() || 'PAGE';
   const isProjectPage = Boolean(pageNames[currentFile]) && !['index.html', 'works.html', 'contact.html', 'about.html', 'my-story.html'].includes(currentFile);
 
-  /* Decode the pictures a transition will show before it shows them. Frames
-     this size are otherwise decoded the first time they are painted, which on
-     a phone is a hitch in the middle of the wipe. The Home <-> Works frames
-     are warmed once the page has settled, and whichever overlay a click is
-     about to play is given a moment - never more than a quarter of a second -
-     to finish first. */
+  // Four quick cuts and one held photograph for each destination.
+  // Keep the order stable regardless of the route taken to the page.
+  const transitionPhotos = {
+    'index.html': [
+      'images/photography-07.jpg',
+      'images/photography-24.jpg',
+      'images/photography-21.jpg',
+      'images/photography-23.jpg',
+      'images/transitions/coast.jpg'
+    ],
+    'works.html': [
+      'images/photography-01.jpg',
+      'images/photo/p3.jpg',
+      'images/photo/p8.jpg',
+      'images/transitions/dandelion.jpg',
+      'images/photography-19.jpg'
+    ],
+    'contact.html': [
+      'images/photography-11.jpg',
+      'images/photography-13.jpg',
+      'images/photography-14.jpg',
+      'images/photography-03.jpg',
+      'images/transitions/red-tree.jpg'
+    ],
+    'about.html': [
+      'images/photo/p20.jpg',
+      'images/photo/p17.jpg',
+      'images/photo/p22.jpg',
+      'images/transitions/mirror.jpg',
+      'images/photo/p24.jpg'
+    ],
+    'my-story.html': [
+      'images/photo/p9.jpg',
+      'images/photography-16.jpg',
+      'images/photography-17.jpg',
+      'images/transitions/museum-selfie.jpg',
+      'images/transitions/gallery.jpg'
+    ]
+  };
+  // Keep the subject in the crop on tall phones and ultrawide screens.
+  const focalPoints = {
+    'images/transitions/coast.jpg': '80% 50%',
+    'images/transitions/red-tree.jpg': '43% 66%',
+    'images/transitions/museum-selfie.jpg': '50% 60%',
+    'images/transitions/mirror.jpg': '50% 35%'
+  };
   const decodes = new Map();   // url -> promise of the decoded image, kept alive here
-  const transitionFinalPhotos = [
-    'images/photo/p24.jpg',
-    'images/photography-18.jpg',
-    'images/photography-19.jpg',
-    'images/photography-20.jpg'
-  ];
-  const transitionPhotoPool = [
-    ...Array.from({length:24}, (_, i) => `images/photography-${String(i + 1).padStart(2, '0')}.jpg`),
-    ...Array.from({length:24}, (_, i) => `images/photo/p${i + 1}.jpg`)
-  ].filter(url => !transitionFinalPhotos.includes(url));
-  let previousPhotos = [];
-  function chooseTransitionPhotos() {
-    let previous = previousPhotos;
-    try {
-      const saved = JSON.parse(sessionStorage.getItem('transitionRecentPhotos') || '[]');
-      if (Array.isArray(saved)) previous = saved;
-    } catch (e) {}
-    const candidates = transitionPhotoPool.filter(url => !previous.includes(url));
-    for (let i = candidates.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-    }
-    const previousFinalIndex = transitionFinalPhotos.indexOf(previous[previous.length - 1]);
-    const finalPhoto = transitionFinalPhotos[(previousFinalIndex + 1) % transitionFinalPhotos.length];
-    const selected = [...candidates.slice(0, 6), finalPhoto];
-    previousPhotos = selected;
-    try { sessionStorage.setItem('transitionRecentPhotos', JSON.stringify(selected)); } catch (e) {}
-    return selected;
-  }
   function predecodePhotos(urls) {
     return Promise.all(urls.map(url => {
       if (!decodes.has(url)) {
@@ -1340,7 +1362,7 @@ function refetchClip(v, base, st) {
   }
 
   document.querySelectorAll('a[href]').forEach(link => {
-    if (currentFile === 'works.html' && link.matches('.work-gallery .work-tile')) return;
+    if (currentFile === 'works.html' && link.closest('.work-index')) return;
     const href = link.getAttribute('href');
 
     if (
@@ -1380,12 +1402,8 @@ function refetchClip(v, base, st) {
       if (leaving) return;        // one transition at a time
       leaving = true;
 
-      // Six random photos lead into the rotating final frame.
-      const selectedPhotos = chooseTransitionPhotos();
+      const selectedPhotos = transitionPhotos[targetFile] || transitionPhotos['works.html'];
       const root = transitionRoot;
-      const isHw = root === hwOverlay;
-      const isWc = root === wcOverlay;
-      const lastSelector = isHw ? '.hw-frame-5' : isWc ? '.wc-frame-5' : '.transition-frame-5';
       const labelFrom = root.querySelector('#hwFrom, #wcFrom, #transitionFrom');
       const labelTo = root.querySelector('#hwTo, #wcTo, #transitionTo');
       if (labelFrom) labelFrom.textContent = currentName;
@@ -1426,6 +1444,7 @@ function refetchClip(v, base, st) {
             const half = document.createElement('div');
             half.className = `transition-tear-half transition-tear-${side}`;
             half.style.backgroundImage = background;
+            half.style.backgroundPosition = focalPoints[selectedPhotos[index]] || 'center';
             slide.appendChild(half);
           });
           strips.appendChild(slide);
@@ -3417,7 +3436,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* =========================================================
    EXPERIENCE DESIGN — PROJECT MENU
-   Four buttons, one case study open at a time beneath them. The
+   One case study opens at a time beneath the buttons. The
    address carries the open one (#monster-within), so a project can
    be linked to and the back button steps between them.
    ========================================================= */

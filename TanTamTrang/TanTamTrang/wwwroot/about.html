@@ -20,12 +20,10 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <script>try{if(sessionStorage.getItem('wcInstant')==='1'){document.documentElement.classList.add('wc-instant');sessionStorage.removeItem('wcInstant');}if(sessionStorage.getItem('ptEnter')==='1'){document.documentElement.classList.add('pt-enter');sessionStorage.removeItem('ptEnter');}}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=211">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=219">
+  <link rel="stylesheet" href="about-reel.css?v=2">
 </head>
-<body>
+<body class="about-experience">
 
 <div class="page-transition" id="pageTransition" aria-hidden="true" data-nosnippet>
   <div class="transition-frame transition-frame-1"></div>
@@ -47,19 +45,90 @@
   <nav class="topnav">
     <a href="works.html">Works</a>
     <a href="contact.html">Contact</a>
-    <a href="about.html">About</a>
+    <a href="about.html" class="active" aria-current="page">About</a>
     <a href="my-story.html">My Story</a>
   </nav>
 </header>
 
-  <main class="ab-page ab-fullscreen-art">
-    <img src="images/about/gr2.png" width="1672" height="941" alt="Four stylized portraits of TanTamTrang">
-  </main>
-  <footer class="footer">
-    <span>© TAN 2026</span>
-    <a href="contact.html">Open Contact ↑</a>
-  </footer>
+  <main class="about-reel" aria-label="About TanTamTrang">
+    <section class="about-gallery" aria-label="Self-portrait gallery">
+      <canvas class="about-film" aria-hidden="true"></canvas>
+      <div class="about-film-fallback" aria-hidden="true">
+        <img src="images/about/hero.jpg" alt="" fetchpriority="high">
+      </div>
+      <h1 class="about-gallery-title">About me</h1>
+      <div class="about-names" aria-label="Choose a portrait">
+        <button type="button" data-portrait="0" class="is-current" aria-current="true">Dao Trong Tan</button>
+        <button type="button" data-portrait="1">Through the lens</button>
+        <button type="button" data-portrait="2">Beyond colour</button>
+        <button type="button" data-portrait="3">Other selves</button>
+      </div>
+      <div class="about-disciplines" aria-hidden="true">
+        <span>Communication Design</span>
+        <span>Photography</span>
+        <span>Visual Experimentation</span>
+        <span>Character Studies</span>
+      </div>
+      <button class="about-open" type="button" aria-label="Open Dao Trong Tan"><span>View profile <span aria-hidden="true">↗</span></span></button>
+      <div class="about-gallery-footer">
+        <span>© TAN 2026</span>
+        <span class="about-scroll-guide">Scroll or swipe to explore</span>
+        <div class="about-stepper">
+          <button type="button" data-step="-1" aria-label="Previous portrait">↑</button>
+          <button type="button" data-step="1" aria-label="Next portrait">↓</button>
+        </div>
+      </div>
+    </section>
 
-  <script src="script.js?v=204"></script>
+    <section class="about-detail" aria-label="Portrait details" hidden>
+      <button class="about-back" type="button">← Back</button>
+      <article class="about-profile" id="dao-trong-tan" data-title="Dao Trong Tan" data-role="Communication Design" hidden>
+        <div class="about-profile-copy">
+          <h2>Curiosity, form<br>and feeling.</h2>
+          <p>I’m Dao Trong Tan (Ethan Dao), a Communication Design student from Vietnam, studying at RMIT University in Melbourne. My creative practice moves between graphic design, photography, typography and 3D. I’m interested in building a recognisable point of view and developing my practice towards art direction.</p>
+          <dl><dt>Focus</dt><dd>Communication Design</dd><dt>Education</dt><dd>RMIT University</dd></dl>
+          <div class="about-profile-links"><a href="my-story.html">My Story ↗</a><a href="works.html">Selected work ↗</a></div>
+        </div>
+        <figure class="about-profile-image"><img src="images/about-user-01.png" alt="Dao Trong Tan holding a camera in a mirror" decoding="async"></figure>
+      </article>
+      <article class="about-profile" id="through-the-lens" data-title="Through the lens" data-role="Photography" hidden>
+        <div class="about-profile-copy">
+          <h2>Looking a<br>little closer.</h2>
+          <p>Photography is part of how I explore the world around me. Light, texture and the details of everyday life become material for visual stories. I’m drawn to the way a familiar moment can feel different when viewed from a new perspective.</p>
+          <dl><dt>Focus</dt><dd>Photography</dd><dt>Practice</dt><dd>Visual storytelling</dd></dl>
+          <div class="about-profile-links"><a href="photography.html">Photography ↗</a><a href="works.html">Selected work ↗</a></div>
+        </div>
+        <figure class="about-profile-image"><img src="images/about-user-02.png" alt="A black and white self-portrait in fogged glass" decoding="async"></figure>
+      </article>
+      <article class="about-profile" id="beyond-colour" data-title="Beyond colour" data-role="Visual Experimentation" hidden>
+        <div class="about-profile-copy">
+          <h2>Seeing things<br>differently.</h2>
+          <p>I enjoy exploring how colour, type and image can change the way something is perceived. Experimentation lets me move between mediums and find unexpected connections, from printed work to digital art and motion.</p>
+          <dl><dt>Focus</dt><dd>Visual Experimentation</dd><dt>Practice</dt><dd>Colour, typography and image</dd></dl>
+          <div class="about-profile-links"><a href="digital-art.html">Digital art ↗</a><a href="poster.html">Poster design ↗</a></div>
+        </div>
+        <figure class="about-profile-image"><img src="images/about-user-03.png" alt="A self-portrait in vivid thermal colours" decoding="async"></figure>
+      </article>
+      <article class="about-profile" id="other-selves" data-title="Other selves" data-role="Character Studies" hidden>
+        <div class="about-profile-copy">
+          <h2>One identity.<br>Different forms.</h2>
+          <p>These stylised figures explore different sides of the same identity. Character studies bring together expression, styling, form and the small details that make a visual world feel personal.</p>
+          <dl><dt>Focus</dt><dd>Character Studies</dd><dt>Practice</dt><dd>3D and visual direction</dd></dl>
+          <div class="about-profile-links"><a href="3d-video.html">3D / Video ↗</a><a href="contact.html">Contact ↗</a></div>
+        </div>
+        <figure class="about-profile-image about-profile-image--group"><img src="images/about/gr2.png" alt="Four stylised character portraits of TanTamTrang" decoding="async"></figure>
+      </article>
+      <div class="about-detail-social">
+        <a href="https://www.instagram.com/tantamtrang/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+        <a href="https://www.facebook.com/tan.ao.102250/" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+      </div>
+    </section>
+    <div class="about-film-wipe" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+  </main>
+
+  <script src="script.js?v=209"></script>
+  <script src="about-reel.js?v=2"></script>
 </body>
 </html>
