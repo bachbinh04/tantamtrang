@@ -1,41 +1,14 @@
-.memoir {
-  --nav: 54px;
-  --screen: calc(100svh - var(--nav));
-  --gutter: clamp(24px, 6vw, 138px);
-  --space: clamp(80px, 14svh, 200px);
-  background: var(--bg);
-  color: var(--text);
+/* Personal photographs use the same About layout, with colour drawn from each image. */
+.about-profile:is([data-story], #dao-trong-tan) .about-profile-copy > p {
+  font-size: clamp(16px, 1.32vw, 22px);
+  line-height: 1.42;
+  text-wrap: pretty;
 }
-.memoir .topbar { background: var(--bg); }
-.memoir .brand-static:is(:hover,:focus-visible) { animation: none; }
-.memoir .brand-static::before, .memoir .brand-static::after { display: none; }
-.memoir main { padding-top: var(--nav); }
-.memoir img {
-  filter: grayscale(1) contrast(1.08);
-  transition: filter 1.4s ease-in-out;
-}
-@media (any-hover: hover) {
-  .memoir :is(.camera-portrait, .memory):hover img,
-  .memoir .photo-view img:hover { filter: none; }
-}
-.memoir .memory:focus-visible img { filter: none; }
-@media (any-hover: none) {
-  .memoir .photo-view img { filter: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .memoir img { transition: none; }
-}
-.memoir button { font: inherit; color: inherit; background: transparent; border: 0; }
-.memoir main :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.memoir :is(h1,h2) {
-  font-weight: 700;
-  line-height: .86;
-  letter-spacing: -.05em;
-  text-transform: uppercase;
-}
+.about-profile-copy p + p { margin-top: .85em; }
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   @media (forced-colors: none) {
-    .memoir :is(h1,h2) {
+    .about-profile:is([data-story], #dao-trong-tan) h2 {
+      width: fit-content;
       background-image: linear-gradient(115deg, var(--title-colors));
       -webkit-background-clip: text;
       background-clip: text;
@@ -43,191 +16,50 @@
     }
   }
 }
-
-/* A single frame holds the present-day portrait as the story travels back. */
-.story-lead {
-  display: grid;
-  grid-template-columns: 44% 56%;
-  position: relative;
+button.about-profile-image {
+  display: block;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  cursor: zoom-in;
 }
-.prologue, .childhood { display: contents; }
-.camera-portrait, .childhood .memory {
-  grid-area: 1 / 2 / 3 / 3;
-  justify-self: end;
-  width: min(100%, calc(var(--screen) * 1.03));
-  align-self: start;
-  height: var(--screen);
-  position: sticky;
-  top: var(--nav);
-  overflow: hidden;
-  background: var(--bg);
-  mask-image: linear-gradient(to right, transparent, #000 36%);
+button.about-profile-image:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+@media (any-hover: hover) {
+  .about-profile[data-story] img, .photo-view img, .about-film-fallback img {
+    transition: filter 1.4s ease-in-out;
+  }
+  .about-profile[data-story] .about-profile-image:not(:hover,:focus-visible) img,
+  .photo-view img:not(:hover),
+  .about-gallery:not(:has(.about-open:hover, .about-open:focus-visible)) .about-film-fallback img[data-story] {
+    filter: grayscale(1);
+  }
 }
-.camera-portrait img {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: max(115%, calc(var(--screen) * 1.73));
-  height: auto;
+.photo-view {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
   max-width: none;
-  transform: translate(-50%, -46%);
-  filter: grayscale(1) contrast(1.16) brightness(.89);
+  max-height: none;
+  background: #050505;
+  border: 0;
+  color: var(--text);
 }
-.story-lead .memory img {
-  object-position: 50% 12%;
-  transform: scale(1.045);
-  filter: grayscale(1) contrast(1.13) brightness(.82);
-}
-.story-lead .introduction, .childhood .passage {
-  grid-column: 1;
-  align-self: center;
-  position: relative;
-  margin-left: var(--gutter);
-  padding-block: 9svh;
-  min-height: var(--screen);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.introduction { grid-row: 1; }
-.childhood .passage { grid-row: 2; }
-.introduction h1 {
-  width: max-content;
-  font-size: min(8.45vw, 17svh, 190px);
-  margin: 0 0 .37em -.046em;
-  white-space: nowrap;
-}
-.introduction p {
-  font-size: clamp(18px, 1.54vw, 32px);
-  line-height: 1.36;
-  letter-spacing: -.025em;
-  max-width: 34ch;
-  text-wrap: pretty;
-}
-.introduction p + p { margin-top: .9em; color: #b6b6b3; }
-.drawing-class .chapter {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 8vw;
-  align-items: center;
-  margin: var(--space) auto;
-  max-width: 2000px;
-  padding-inline: var(--gutter);
-}
-.drawing-class .memory { aspect-ratio: 4/3; }
-/* Paired photographs slide over each other in the same space as the reader scrolls. */
-.pair, .reflection .chapter {
-  --frame: min(72svh, 49vw);
-  --inset: max(30px, (var(--screen) - var(--frame)) / 2);
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-  column-gap: 8vw;
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-  max-width: 2000px;
-}
-.pair .chapter { display: contents; }
-.memory { position: relative; display: block; width: 100%; overflow: hidden; cursor: zoom-in; }
-.memory img { width: 100%; height: 100%; object-fit: cover; }
-.pair .memory {
-  grid-column: 1;
-  grid-row: 1 / 3;
-  height: var(--frame);
-  align-self: start;
-  position: sticky;
-  top: calc(var(--nav) + var(--inset));
-  background: var(--bg);
-}
-.pair .chapter + .chapter .memory { grid-row: 2; }
-.pair .memory:focus-visible { z-index: 1; }
-.pair .chapter:first-child .memory img { transform: scale(1.035); }
-.pair .passage { grid-column: 2; }
-.pair.reverse .memory { grid-column: 2; }
-.pair.reverse .passage { grid-column: 1; }
-.pair .passage, .reflection .passage {
-  min-height: var(--screen);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: max(60px, 9svh);
-}
-.pair, .reflection .chapter { padding-block: var(--inset); }
-.pair .chapter:first-child .passage { margin-top: calc(-1 * var(--inset)); }
-.pair .chapter:last-child .passage { margin-bottom: calc(-1 * var(--inset)); }
-.passage h2 { font-size: min(6.25vw, 125px); margin: 0 0 .46em -.048em; }
-.passage p { max-width: 43ch; font-size: clamp(17px, 1.4vw, 26px); line-height: 1.38; letter-spacing: -.022em; color: #cececa; }
-.passage p + p { margin-top: .86em; }
-.reflection .memory { height: min(86svh, 56vw); width: 84%; align-self: center; }
-.reflection .passage { min-height: 0; }
-.reflection { padding-bottom: var(--space); }
-.panorama { margin-block: var(--space); }
-.panorama .memory { height: min(78svh, 56vw); }
-.panorama .memory img { object-position: 50% 35%; }
-.panorama .passage { position: relative; margin-inline: var(--gutter); }
-.panorama h2 {
-  font-size: 10.25vw;
-  text-align: center;
-  margin: -.43em 0 .55em;
-  pointer-events: none;
-}
-.panorama .memory::after {
-  content: '';
-  position: absolute;
-  inset: 38% 0 0;
-  background: linear-gradient(transparent, rgba(0,0,0,.87) 90%);
-}
-.panorama p { margin-inline: auto; max-width: 39em; font-size: clamp(20px, 2vw, 38px); line-height: 1.24; text-align: center; text-wrap: balance; }
-
-html:has(.photo-view[open]) { overflow: hidden; }
-.photo-view { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: #050505; border: 0; color: var(--text); }
 .photo-view img { width: 100%; height: 100%; object-fit: contain; padding: 58px 3vw 24px; cursor: zoom-out; }
-.photo-view button { position: absolute; top: 0; right: 0; padding: 16px 24px; font-size: 18px; cursor: pointer; }
+.photo-view button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 16px 24px;
+  font-size: 18px;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
 .photo-view button:focus-visible { outline-offset: -6px; }
-@media(max-width: 800px) {
-  .memoir { --nav: 50px; --gutter: 6vw; --space: 11svh; }
-  .pair, .reflection .chapter { display: block; padding-block: 0; }
-  .pair .chapter { display: block; margin-block: var(--space); }
-  .pair .memory, .reflection .memory { width: 100%; position: relative; top: auto; height: auto; }
-  .memory img { height: auto; max-height: 69svh; }
-  .pair .passage, .reflection .passage { min-height: 0; padding: 0; }
-  .pair .chapter:first-child .passage, .pair .chapter:last-child .passage { margin-block: 0; }
-  .passage h2 { font-size: 12.8vw; margin-top: .52em; }
-  .passage p { max-width: none; font-size: clamp(17px, 3vw, 22px); }
-  .panorama .memory { height: 54svh; }
-  .panorama .memory img { height: 100%; }
-  .panorama h2 { font-size: 13.7vw; margin-top: -.8em; text-wrap: balance; }
-  .panorama p { font-size: clamp(20px, 4vw, 28px); }
-}
-@media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
-  .story-lead.is-dissolving .memory { opacity: var(--past, 0); }
-  .story-lead.is-dissolving .memory:focus-visible { opacity: 1; }
-  .story-lead.is-dissolving .camera-portrait { opacity: calc(1 - var(--past, 0)); }
-}
-@media (prefers-reduced-motion: reduce), (scripting: none) {
-  .camera-portrait, .childhood .memory { position: relative; top: auto; grid-row: 1; }
-  .childhood .memory { grid-row: 2; }
-}
-@media (max-width: 800px) {
-  .story-lead, .drawing-class .chapter { display: block; }
-  .drawing-class .chapter { margin: var(--space) 0; }
-  .camera-portrait, .childhood .memory {
-    position: relative;
-    top: auto;
-    width: 100%;
-    height: auto;
-    mask-image: none;
-  }
-  .camera-portrait {
-    height: min(56svh, 93vw);
-    mask-image: linear-gradient(#000 60%, transparent);
-  }
-  .camera-portrait img { width: max(100%, min(155vw, 97svh)); }
-  .story-lead .introduction, .childhood .passage { margin: 0; min-height: 0; padding: 0; }
-  .story-lead .introduction { margin: -8svh var(--gutter) var(--space); }
-  .introduction h1 { font-size: min(14vw, 90px); margin-bottom: .48em; }
-  .introduction p { max-width: 44ch; font-size: clamp(17px, 3.3vw, 22px); }
-  .childhood { display: block; margin-inline: var(--gutter); }
-}
-@media(prefers-reduced-motion: reduce) {
-  .pair .memory { position: relative; top: auto; align-self: center; grid-row: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .photo-view img { transition: none; }
 }

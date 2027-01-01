@@ -1,28 +1,13 @@
 /* Full-screen photographic reel */
 body.about-experience {
-  background: #000;
   overflow: hidden;
+  background: #000;
   color: #f2f2ee;
-}
-
-.about-experience .topbar {
-  background: linear-gradient(#000c, #0000);
-  backdrop-filter: none;
-  border: 0;
-}
-
-.about-experience .topnav a {
-  color: #ddd;
-  text-shadow: 0 1px 8px #000;
-}
-
-.about-experience .topnav a.active {
-  color: #fff;
 }
 
 .about-reel {
   --ink: #f2f2ee;
-  --nav-height: 54px;
+  --nav-height: var(--bar-height);
   position: relative;
   height: 100vh;
   height: 100dvh;
@@ -36,9 +21,8 @@ body.about-experience {
 }
 
 .about-gallery {
-  overflow: hidden;
-  touch-action: none;
-  overscroll-behavior: contain;
+  overflow: clip;
+  touch-action: pinch-zoom;
 }
 
 .about-film {
@@ -84,6 +68,7 @@ body.about-experience {
 .about-names, .about-disciplines {
   position: absolute;
   inset: 0;
+  overflow: clip;
   pointer-events: none;
   z-index: 2;
 }
@@ -160,7 +145,7 @@ body.about-experience {
   border: 0;
   color: var(--ink);
   cursor: pointer;
-  touch-action: none;
+  touch-action: pinch-zoom;
 }
 
 .about-open span {
@@ -172,14 +157,6 @@ body.about-experience {
   background: #000b;
   opacity: 0;
   transition: opacity .18s ease;
-}
-
-.about-open span span {
-  position: static;
-  padding: 0;
-  background: none;
-  opacity: 1;
-  margin-left: 4px;
 }
 
 .about-open:hover > span, .about-open:focus-visible > span {
@@ -240,13 +217,13 @@ body.about-experience {
   overscroll-behavior: contain;
 }
 
-.about-detail[hidden], .about-profile[hidden] {
+.about-detail[hidden], .about-profile[hidden], .about-detail-social[hidden] {
   display: none;
 }
 
 .about-profile {
   display: grid;
-  grid-template-columns: 48% 52%;
+  grid-template-columns: minmax(0, 48%) minmax(0, 52%);
   min-height: 100%;
 }
 
@@ -268,7 +245,7 @@ body.about-experience {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: calc(var(--nav-height) + clamp(80px, 11vh, 130px)) 4vw 100px 6vw;
+  padding: calc(var(--nav-height) + clamp(72px, 10vh, 110px)) 4vw 90px 6vw;
 }
 
 .about-profile-copy h2 {
@@ -303,6 +280,26 @@ body.about-experience {
   margin: 0;
 }
 
+.about-next {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  align-self: flex-start;
+  margin-top: clamp(24px, 4vh, 48px);
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: #a4a4a0;
+  font: 400 14px/1.35 Arial, sans-serif;
+  cursor: pointer;
+}
+.about-next span {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #fff6;
+  text-underline-offset: .32em;
+}
+.about-next:is(:hover,:focus-visible) span { text-decoration-color: currentColor; }
 .about-profile-links, .about-detail-social {
   display: flex;
   gap: 20px;
@@ -345,9 +342,10 @@ body.about-experience {
 }
 
 .about-detail-social {
-  position: absolute;
-  left: 6vw;
-  bottom: 24px;
+  position: relative;
+  margin: -55px 0 0 6vw;
+  width: 39vw;
+  padding-bottom: 24px;
 }
 
 .about-film-wipe {
@@ -373,8 +371,16 @@ body.about-experience {
 }
 
 @media (max-width: 800px) {
-  .about-reel { --nav-height: 50px; }
-  .about-gallery-title { left: 4vw; }
+  .about-gallery::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: calc(var(--nav-height) + 100px);
+    background: linear-gradient(#000c 40%, transparent);
+    pointer-events: none;
+  }
+  .about-gallery-title { left: 4vw; mix-blend-mode: normal; }
   .about-names button { left: 4vw; font-size: 12px; }
   .about-disciplines span { right: 4vw; font-size: 10px; }
   .about-open, .about-film-fallback img { width: min(43vw, 44vh); }
@@ -390,8 +396,9 @@ body.about-experience {
     width: 50%;
     white-space: normal;
   }
-  .about-names button { left: 16px; font-size: 14px; }
-  .about-disciplines span { right: 16px; font-size: 11px; }
+  .about-names button { left: 16px; width: calc(55% - 16px); font-size: 14px; }
+  .about-names button::after { display: none; }
+  .about-disciplines span { right: 16px; width: calc(45% - 16px); font-size: 11px; }
   .about-names button:not(.is-current), .about-disciplines span:not(.is-current) { visibility: hidden !important; }
   .about-names, .about-disciplines { inset: auto 0 0; height: 120px; }
   .about-names { background: linear-gradient(transparent, #000b 70%, #000e); }
@@ -400,17 +407,20 @@ body.about-experience {
   .about-gallery-footer { padding: 12px 16px; }
   .about-scroll-guide { font-size: 10px; max-width: 100px; }
   .about-stepper button { width: 30px; }
-  .about-profile { grid-template-columns: 1fr; }
-  .about-profile-image { grid-row: 1; position: relative; height: 58dvh; max-height: 600px; }
-  .about-profile-copy { min-height: 0; padding: 36px 6vw 85px; }
+  .about-profile { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .about-profile-image { grid-row: 1; position: relative; margin-top: var(--nav-height); height: 56dvh; max-height: 600px; }
+  .about-profile-copy { min-height: 0; padding: 36px 6vw 85px; justify-content: flex-start; }
+  [data-story] .about-profile-copy { padding-bottom: 44px; }
   .about-profile-copy h2 { font-size: clamp(37px, 10vw, 61px); }
   .about-profile-copy > p { font-size: 18px; }
-  .about-back { position: fixed; left: 16px; background: #000b; padding: 7px 10px; }
-  .about-detail-social { position: static; padding: 0 6vw 24px; }
+  .about-back { position: fixed; top: calc(var(--nav-height) + 14px); left: 16px; background: #000b; padding: 7px 10px; }
+  .about-detail-social { width: auto; margin-right: 6vw; gap: 14px; }
 }
 
-@media (max-height: 680px) and (min-width: 601px) {
-  .about-detail-social { position: static; padding: 0 6vw 24px; }
+@media (min-width: 601px) and (max-width: 850px) {
+  .about-detail-social { gap: 12px; font-size: 12px; }
+  .about-profile-copy { padding-bottom: 108px; }
+  .about-detail-social { margin-top: -80px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

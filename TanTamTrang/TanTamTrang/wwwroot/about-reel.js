@@ -5,14 +5,32 @@
   const gallery = page.querySelector('.about-gallery');
   const canvas = page.querySelector('.about-film');
   const fallback = page.querySelector('.about-film-fallback img');
-  const names = [...page.querySelectorAll('.about-names button')];
-  const roles = [...page.querySelectorAll('.about-disciplines span')];
   const profiles = [...page.querySelectorAll('.about-profile')];
+  const nameRail = gallery.querySelector('.about-names');
+  const roleRail = gallery.querySelector('.about-disciplines');
+  // Keep each photograph, the two moving captions and the article in the same order.
+  const names = profiles.map(profile => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = profile.dataset.title;
+    button.setAttribute('aria-controls', profile.id);
+    nameRail.append(button);
+    return button;
+  });
+  const roles = profiles.map(profile => {
+    const label = document.createElement('span');
+    label.textContent = profile.dataset.role;
+    roleRail.append(label);
+    return label;
+  });
   const portraits = profiles.map(profile => profile.querySelector('img'));
   const openButton = page.querySelector('.about-open');
   const detail = page.querySelector('.about-detail');
   const backButton = page.querySelector('.about-back');
+  const nextButton = page.querySelector('.about-next');
+  const social = page.querySelector('.about-detail-social');
   const wipe = page.querySelector('.about-film-wipe');
+  const canHover = matchMedia('(any-hover: hover)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const count = profiles.length;
   const mod = (value, divisor) => ((value % divisor) + divisor) % divisor;
@@ -34,6 +52,10 @@
     uniform float coreWidth;
     uniform float movement;
     uniform float total;
+    uniform vec2 grid;
+    uniform vec2 tileSize;
+    uniform vec2 storyRange;
+    uniform float colour;
 
     // The image is stretched horizontally by its position in the viewport.
     // A flat central region keeps faces readable; the edge curves open up
@@ -56,10 +78,9 @@
       visible *= step(0.0, localY) * step(localY, 1.0);
 
       // Each image occupies a protected tile of the texture atlas.
-      vec2 cell = vec2(mod(tile, 2.0), floor(tile / 2.0));
-      vec2 pixel = (clamp(vec2(x, localY), 0.0, 1.0) * vec2(639.0, 852.0) + .5)
-                 / vec2(640.0, 853.0);
-      return texture2D(photographs, (cell + pixel) * .5).rgb * visible;
+      vec2 cell = vec2(mod(tile, grid.x), floor(tile / grid.x));
+      vec2 pixel = (clamp(vec2(x, localY), 0.0, 1.0) * (tileSize - 1.0) + .5) / tileSize;
+      return texture2D(photographs, (cell + pixel) / grid).rgb * visible;
     }
 
     void main() {
@@ -70,7 +91,14 @@
       vec2 offset = vec2(.0032, .0085) * movement;
       vec3 normal = photograph(uv);
       vec3 separated = vec3(photograph(uv - offset).r, normal.g, photograph(uv + offset).b);
-      gl_FragColor = vec4(mix(normal, separated, smoothstep(0.0, .18, amount)), 1.0);
+      vec3 rgb = mix(normal, separated, smoothstep(0.0, .18, amount));
+      float tile = mod(floor((uv.y - .5) / pitch + phase + .5), total);
+      if (tile >= storyRange.x && tile <= storyRange.y) {
+        float grey = dot(rgb, vec3(.2126, .7152, .0722));
+        float activeTile = 1.0 - step(.5, abs(tile - mod(floor(phase + .5), total)));
+        rgb = mix(vec3(grey), rgb, activeTile * colour);
+      }
+      gl_FragColor = vec4(rgb, 1.0);
     }
   `;
 
@@ -91,6 +119,8 @@
   let suppressClickUntil = 0;
   let activeProfile = null;
   let transitioning = false;
+  let colour = canHover.matches ? 0 : 1;
+  let colourTarget = colour;
 
   function compile(gl, type, code) {
     const shader = gl.createShader(type);
@@ -123,20 +153,25 @@
     // Build one texture from the supplied portfolio photographs. Crop only
     // for the reel's portrait aspect ratio; the full images are in profiles.
     const atlas = document.createElement('canvas');
-    const tileWidth = 640;
-    const tileHeight = 853;
-    atlas.width = tileWidth * 2;
-    atlas.height = tileHeight * 2;
+    const columns = Math.ceil(Math.sqrt(count * 4 / 3));
+    const rows = Math.ceil(count / columns);
+    const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    const tileWidth = Math.floor(Math.min(640, limit / columns, limit * .75 / rows));
+    const tileHeight = Math.floor(tileWidth / .75);
+    atlas.width = tileWidth * columns;
+    atlas.height = tileHeight * rows;
     const context = atlas.getContext('2d');
-    await Promise.all(portraits.map(img => img.decode()));
+    await Promise.all(portraits.map(img => img.decode().catch(() => {})));
     portraits.forEach((img, index) => {
+      if (!img.naturalWidth) img = portraits.find(photo => photo.naturalWidth);
+      if (!img) return;
       const scale = Math.max(tileWidth / img.naturalWidth, tileHeight / img.naturalHeight);
       const cropWidth = tileWidth / scale;
       const cropHeight = tileHeight / scale;
       const sx = (img.naturalWidth - cropWidth) / 2;
       const sy = (img.naturalHeight - cropHeight) / 2;
       context.drawImage(img, sx, sy, cropWidth, cropHeight,
-        (index % 2) * tileWidth, Math.floor(index / 2) * tileHeight, tileWidth, tileHeight);
+        (index % columns) * tileWidth, Math.floor(index / columns) * tileHeight, tileWidth, tileHeight);
     });
 
     const texture = gl.createTexture();
@@ -147,16 +182,21 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
     const uniforms = Object.fromEntries(
-      ['resolution', 'phase', 'pitch', 'coreWidth', 'movement', 'total', 'photographs']
+      ['resolution', 'phase', 'pitch', 'coreWidth', 'movement', 'total', 'photographs', 'grid', 'tileSize', 'storyRange', 'colour']
         .map(name => [name, gl.getUniformLocation(program, name)])
     );
     gl.uniform1i(uniforms.photographs, 0);
     gl.uniform1f(uniforms.total, count);
+    gl.uniform2f(uniforms.grid, columns, rows);
+    gl.uniform2f(uniforms.tileSize, tileWidth, tileHeight);
+    const story = profiles.map(profile => profile.hasAttribute('data-story'));
+    gl.uniform2f(uniforms.storyRange, story.indexOf(true), story.lastIndexOf(true));
     return () => {
       if (gl.isContextLost()) return;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
       gl.uniform1f(uniforms.phase, mod(position, count));
+      gl.uniform1f(uniforms.colour, colour * colour * (3 - 2 * colour));
       gl.uniform1f(uniforms.pitch, pitch / height);
       gl.uniform1f(uniforms.coreWidth, coreWidth / width);
       gl.uniform1f(uniforms.movement, reducedMotion.matches ? 0 : clamp(velocity / 5, -1, 1));
@@ -169,9 +209,11 @@
     if (index !== currentIndex) {
       currentIndex = index;
       fallback.src = portraits[index].getAttribute('src');
+      fallback.toggleAttribute('data-story', profiles[index].hasAttribute('data-story'));
       openButton.setAttribute('aria-label', 'Open ' + profiles[index].dataset.title);
       names.forEach((button, i) => {
         button.classList.toggle('is-current', i === index);
+        button.tabIndex = i === index ? 0 : -1;
         button.setAttribute('aria-current', i === index ? 'true' : 'false');
         roles[i].classList.toggle('is-current', i === index);
       });
@@ -180,7 +222,10 @@
     names.forEach((button, i) => {
       const offset = mod(i - position + count / 2, count) - count / 2;
       const y = height * (.5 + offset * .21) - 20;
-      const opacity = Math.max(.055, Math.exp(-.96 * Math.abs(offset) ** 1.6));
+      const distance = Math.abs(offset);
+      const opacity = Math.exp(-.96 * distance ** 1.6) * clamp((1.85 - distance) * 2, 0, 1);
+      button.style.visibility = distance < 1.85 ? 'visible' : 'hidden';
+      button.style.pointerEvents = opacity > .1 ? 'auto' : 'none';
       button.style.transform = `translateY(${y}px)`;
       roles[i].style.transform = `translateY(${y}px)`;
       button.style.opacity = opacity;
@@ -214,6 +259,8 @@
     const delta = previousTime ? clamp(now - previousTime, 1, 48) : 16.67;
     previousTime = now;
     const previous = position;
+    const fadeStep = reducedMotion.matches ? 1 : delta / 1400;
+    colour += clamp(colourTarget - colour, -fadeStep, fadeStep);
     const difference = target - position;
 
     if (reducedMotion.matches || Math.abs(difference) < .0005) {
@@ -227,7 +274,7 @@
     if (Math.abs(velocity) < .008 && position === target) velocity = 0;
 
     paint();
-    if (position !== target || velocity !== 0) {
+    if (position !== target || velocity !== 0 || colour !== colourTarget) {
       frame = requestAnimationFrame(tick);
     } else {
       // Rebase complete turns to keep the infinite reel numerically stable.
@@ -264,6 +311,14 @@
     advance(nearest);
   }
 
+  function revealColour() {
+    colourTarget = !canHover.matches || openButton.matches(':hover, :focus-visible') ? 1 : 0;
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+  ['pointerenter', 'pointerleave', 'focus', 'blur'].forEach(event =>
+    openButton.addEventListener(event, revealColour));
+  canHover.addEventListener('change', revealColour);
+
   gallery.addEventListener('wheel', event => {
     if (transitioning || activeProfile !== null || event.ctrlKey || !event.cancelable) return;
     const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
@@ -281,12 +336,15 @@
     if (event.target.closest('.about-names, .about-stepper')) return;
     clearTimeout(snapTimer);
     scrollAnchor = Math.round(position);
-    drag = { id: event.pointerId, y: event.clientY, start: position, moved: false };
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, start: position, moved: false };
   });
 
   gallery.addEventListener('pointermove', event => {
     if (!drag || drag.id !== event.pointerId) return;
-    const distance = drag.y - event.clientY;
+    const dx = drag.x - event.clientX;
+    const dy = drag.y - event.clientY;
+    if (!drag.moved) drag.horizontal = event.pointerType === 'touch' && Math.abs(dx) > Math.abs(dy);
+    const distance = drag.horizontal ? dx : dy;
     if (!drag.moved && Math.abs(distance) < 7) return;
     if (!drag.moved) {
       gallery.setPointerCapture(event.pointerId);
@@ -345,7 +403,7 @@
   });
 
   const wipeImages = [
-    'images/about-user-01.png', 'images/photography-19.jpg', 'images/ex-works.png',
+    'images/about/hero.jpg', 'images/photography-19.jpg', 'images/ex-works.png',
     'images/about/gr2.png', 'images/dino-01.jpg', 'images/about-user-03.png', 'images/about-user-02.png'
   ];
   const strips = [...wipe.children];
@@ -384,10 +442,15 @@
       position = target = index;
       velocity = 0;
       paint();
+      const profile = profiles[index];
+      nextButton.querySelector('span').textContent = profiles[mod(index + 1, count)].dataset.title;
+      profile.querySelector('.about-profile-copy').append(nextButton);
+      social.hidden = profile.hasAttribute('data-story');
+      detail.setAttribute('aria-label', profile.dataset.title);
       detail.scrollTop = 0;
       backButton.focus({ preventScroll: true });
     } else {
-      names[currentIndex].focus({ preventScroll: true });
+      openButton.focus({ preventScroll: true });
     }
     if (animate) await animateWipe(false);
     transitioning = false;
@@ -410,10 +473,20 @@
   }
 
   function hashIndex() {
+    if (location.hash === '#my-story') return 0;
     const i = profiles.findIndex(profile => '#' + profile.id === location.hash);
     return i === -1 ? null : i;
   }
 
+  // A single history entry covers reading several chapters. Back always
+  // returns to the same image on the reel, including on a direct visit.
+  function readAdjacent(direction) {
+    if (transitioning || activeProfile === null) return;
+    const index = mod(activeProfile + direction, count);
+    history.replaceState(history.state, '', '#' + profiles[index].id);
+    showProfile(index);
+  }
+  nextButton.addEventListener('click', () => readAdjacent(1));
   backButton.addEventListener('click', closeProfile);
   window.addEventListener('popstate', () => {
     // If the browser history changes during the wipe, finish the current
@@ -429,12 +502,21 @@
   });
 
   document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        document.querySelector('.photo-view[open]') || event.target.closest('header')) return;
     if (event.key === 'Escape' && activeProfile !== null) {
       event.preventDefault();
       closeProfile();
       return;
     }
-    if (activeProfile !== null || transitioning || event.target.closest('header')) return;
+    if (transitioning) return;
+    if (activeProfile !== null) {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        readAdjacent(event.key === 'ArrowRight' ? 1 : -1);
+      }
+      return;
+    }
     const direction = ['ArrowDown', 'PageDown', 'ArrowRight'].includes(event.key) ? 1
       : ['ArrowUp', 'PageUp', 'ArrowLeft'].includes(event.key) ? -1 : 0;
     if (direction) {

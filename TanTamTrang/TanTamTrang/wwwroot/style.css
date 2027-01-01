@@ -1,10 +1,14 @@
 @font-face {
-  font-family: 'Greek Freak Local';
-  src: url('fonts/GreekFreak/Greek-Freak.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
+  font-family: "Instrument Serif";
+  src: url("fonts/InstrumentSerif/InstrumentSerif-Regular.ttf") format("truetype");
+  font-display: swap;
 }
-
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("fonts/InstrumentSerif/InstrumentSerif-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-display: swap;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
@@ -53,7 +57,7 @@ img{max-width:100%;display:block}
   --soft:#111;
   --text:#f2f2ee;
   --muted:#7a7a7a;
-  --mono:"Courier New",monospace;
+  --mono:Arial, Helvetica, sans-serif;
 }
 
 .topbar{
@@ -187,7 +191,7 @@ img{max-width:100%;display:block}
   color:rgba(242,242,238,.6);
 }
 .ed-tab-title{
-  font:900 clamp(17px,1.7vw,26px)/1.05 'Arial Black', 'Arial Bold', Gadget, Arial, Helvetica, sans-serif;
+  font:900 clamp(17px,1.7vw,26px)/1.05 Arial, Helvetica, sans-serif;
   letter-spacing:-.02em;
   text-transform:uppercase;
 }
@@ -812,7 +816,7 @@ img{max-width:100%;display:block}
   padding-top:14px;
 }
 .pst-name{
-  font:900 clamp(14px,1.1vw,18px)/1.15 'Arial Black', 'Arial Bold', Gadget, Arial, Helvetica, sans-serif;
+  font:900 clamp(14px,1.1vw,18px)/1.15 Arial, Helvetica, sans-serif;
   letter-spacing:-.01em;
   color:#f2f2ee;
 }
@@ -1478,8 +1482,7 @@ html.lb-lock body{ overflow:hidden; }
 /* CONTACT */
 /* No backdrop image: the page sits on the site black like every other one. */
 .contact-body .page-shell,
-.contact-body .footer,
-.contact-body .topbar{
+.contact-body .footer{
   position:relative;
   z-index:1;
 }
@@ -1604,8 +1607,15 @@ html.lb-lock body{ overflow:hidden; }
 }
 .ct-lead{
   max-width:620px;
+  margin-bottom:12px;
+  font:600 clamp(25px,2.6vw,42px)/1.08 Arial, Helvetica, sans-serif;
+  letter-spacing:-.035em;
+  text-wrap:balance;
+}
+.ct-invite{
+  max-width:500px;
   margin-bottom:clamp(36px,5vh,56px);
-  font:400 clamp(22px,2.2vw,34px)/1.25 Arial, Helvetica, sans-serif;
+  font:400 clamp(16px,1.25vw,20px)/1.4 Arial, Helvetica, sans-serif;
   letter-spacing:-.01em;
   color:#f2f2ee;
 }
@@ -1645,7 +1655,7 @@ html.lb-lock body{ overflow:hidden; }
 }
 .ct-social{
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr));
   gap:12px;
   list-style:none;
   margin:0;
@@ -1695,8 +1705,11 @@ html.lb-lock body{ overflow:hidden; }
   .ct-grid{ grid-template-columns:minmax(0,1fr); }
   .ct-form-panel{ max-width:640px; }
 }
-@media(max-width:380px){
+@media(max-width:570px), (min-width:1001px) and (max-width:1110px){
   .ct-social{ grid-template-columns:minmax(0,1fr); }
+  .ct-social a{ grid-template-columns:1fr auto auto; align-items:center; }
+  .ct-handle{ grid-row:1; grid-column:2; }
+  .ct-arrow{ grid-column:3; }
 }
 @media(prefers-reduced-motion:reduce){
   .ct-social a, .ct-arrow{ transition:none; }
@@ -2405,12 +2418,13 @@ html.wc-split-done .page-enter-curtain::before{
    cleaner home + static brand
    ========================================== */
 
+:root{ --bar-height:48px; }
 .topbar{
   position:fixed;
   top:0;
   left:0;
   right:0;
-  height:54px;
+  height:var(--bar-height);
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -2428,7 +2442,7 @@ html.wc-split-done .page-enter-curtain::before{
   font-family:Arial, Helvetica, sans-serif;
   font-style: normal;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 14px;
   letter-spacing: 0.05em;
   color:#f2f2ee;
   white-space:nowrap;
@@ -2436,21 +2450,15 @@ html.wc-split-done .page-enter-curtain::before{
   pointer-events:none;
 }
 
-/* The menu takes the whole bar after the name and spreads its items evenly
-   across it: the first one a clear step away from the name, the last one
-   flush with the right edge. */
+/* Space the brand and four links as five flex items. */
 .topnav{
-  flex:1 1 auto;
-  display:flex;
-  align-items:center;
-  gap:24px;
-  justify-content:space-between;
+  display:contents;
   font-family:Arial, Helvetica, sans-serif;
   font-weight:700;
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing:.1em;
   text-transform:uppercase;
-  margin-left:clamp(28px,12vw,240px);
+
 }
 
 .topnav a{
@@ -2715,6 +2723,59 @@ body.home-video-body::-webkit-scrollbar{
   .hs-cv.about-cv{ margin-top:8px; gap:6px; }
   .hs-cv .cv-btn{ padding:7px 12px; font-size:9px; }
 }
+/* Keep the two CV sections readable within a single frame of the reel. */
+.home-cv-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(15deg, #000a 3%, #0005 42%, transparent 65%);
+}
+.home-cv-slide .hs-copy {
+  --hs-ink: #f4f4f2;
+  --hs-on-ink: #050505;
+  --hs-glow: 0 1px 6px #0009;
+}
+.hs-background {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(20px, 4vw, 60px);
+  width: min(92vw, 1100px);
+}
+.hs-background .hs-title { font-size: clamp(24px, 2.6vw, 42px); }
+.hs-background .hs-text { font-size: clamp(13px, 1.05vw, 16px); line-height: 1.45; }
+.hs-featured .hs-list li + li { margin-top: 12px; }
+.hs-featured .hs-list a {
+  pointer-events: auto;
+  font-size: 1.25em;
+  font-weight: 700;
+  color: inherit;
+  text-underline-offset: .18em;
+}
+.hs-featured .hs-list a:is(:hover,:focus-visible) { text-decoration: underline; }
+#fire-ball { scroll-margin-top: 68px; }
+
+@media (orientation: portrait), (max-height: 480px) {
+  .home-cv-slide::after { background: linear-gradient(15deg, #000b, #0007 52%, transparent); }
+  .hs-background { grid-template-columns: 1fr; gap: 2.6vw; width: auto; }
+  .hs-background .hs-title, .hs-featured .hs-title {
+    font-size: clamp(16px, 5vw, 29px);
+    margin-bottom: .25em;
+  }
+  .hs-background .hs-text, .hs-background .hs-list, .hs-featured .hs-list {
+    display: block;
+    font-size: clamp(10.5px, 3vw, 15px);
+    line-height: 1.28;
+    max-width: none;
+  }
+  .hs-featured .hs-list li + li { margin-top: 1.5vw; }
+  .hs-featured .cv-btn { padding: 8px clamp(6px, 2vw, 14px); letter-spacing: .06em; white-space: nowrap; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .hs-background { grid-template-columns: 1.25fr 1fr; width: 92vw; }
+  .hs-featured .hs-list { font-size: 13px; }
+  .hs-background .hs-title, .hs-featured .hs-title { font-size: 22px; }
+}
+
 /* On upright screens script.js makes each slide a band exactly as tall as the
    clip's 16:9 picture across the full width, so cover shows every frame whole
    (bar the pixel of overlap between bands) with the clips touching. */
@@ -2743,10 +2804,10 @@ html.intro-lock,
 html.intro-lock body{ overflow:hidden; }
 
 .home-intro-word{
-  color:#f2f2ee;
-  font:900 clamp(24px, 4vw, 58px)/1 Arial, Helvetica, sans-serif;
-  letter-spacing:.025em;
-  text-transform:uppercase;
+  display:block;
+  width:min(48vw, 40vh, 400px);
+  height:auto;
+  color:#fff;
   opacity:0;
 }
 
@@ -2779,9 +2840,9 @@ html.intro-lock body{ overflow:hidden; }
 }
 
 @media(max-width:800px){
+  :root{ --bar-height:44px; }
   .topbar{
     padding:0 18px;
-    height:50px;
   }
 
   .brand-static{
@@ -2789,9 +2850,7 @@ html.intro-lock body{ overflow:hidden; }
   }
 
   .topnav{
-    gap:16px;
     font-size:9px;
-    margin-left:28px;
   }
 }
 
@@ -2808,21 +2867,17 @@ html.intro-lock body{ overflow:hidden; }
     letter-spacing:.02em;
   }
   .topnav{
-    gap:10px;
     font-size:8.5px;
     letter-spacing:.05em;
-    margin-left:16px;
   }
 }
-/* the smallest phones: five menu items now, so a touch tighter again */
+/* Keep the header on one line on small phones. */
 @media(max-width:360px){
   .topbar{ padding:0 12px; }
   .brand-static{ font-size:10px; }
   .topnav{
-    gap:8px;
     font-size:8px;
     letter-spacing:.03em;
-    margin-left:10px;
   }
 }
 
@@ -3255,21 +3310,6 @@ html.intro-lock body{ overflow:hidden; }
 .reel-dot:hover{ border-color:rgba(255,255,255,.8); }
 .reel-dot.is-on{ background:#fff; border-color:#fff; transform:scale(1.15); }
 
-/* Marker under the current section, scoped to this page so no other page's
-   header moves. */
-.works-page .topnav a.active{ position:relative; }
-.works-page .topnav a.active::after{
-  content:"";
-  position:absolute;
-  left:50%;
-  bottom:-7px;
-  width:3px;
-  height:3px;
-  margin-left:-1.5px;
-  border-radius:50%;
-  background:#fff;
-}
-
 @media(max-width:900px){
   .reel-stage{ display:none; }
   /* 52, not 40: this rule also catches a phone held sideways, where 16% of a
@@ -3609,7 +3649,7 @@ html.intro-lock body{ overflow:hidden; }
   transform-origin:bottom left;
   padding-left:1vw;
 }
-.st-card-word b{ font-family:'Arial Black', Arial, sans-serif; font-weight:900; font-style:italic; }
+.st-card-word b{ font-family:Arial, sans-serif; font-weight:900; font-style:italic; }
 .st-tag{
   position:absolute;
   z-index:2;

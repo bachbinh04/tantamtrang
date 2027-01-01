@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>HOME - TTT</title>
-  <meta name="description" content="Dao Trong Tan is a graphic designer and art director from Sài Gòn, based in Melbourne. His work spans typography, photography, motion and 3D.">
+  <meta name="description" content="Dao Trong Tan is a graphic designer and art director from Sài Gòn, based in Melbourne. His work spans graphic design, art direction, 3D and experience design.">
   <link rel="canonical" href="https://tantamtrang.com/">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="images/favicon-48.png">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TanTamTrang">
   <meta property="og:title" content="HOME - TTT">
-  <meta property="og:description" content="Dao Trong Tan is a graphic designer and art director from Sài Gòn, based in Melbourne. His work spans typography, photography, motion and 3D.">
+  <meta property="og:description" content="Dao Trong Tan is a graphic designer and art director from Sài Gòn, based in Melbourne. His work spans graphic design, art direction, 3D and experience design.">
   <meta property="og:url" content="https://tantamtrang.com/">
   <meta property="og:image" content="https://tantamtrang.com/images/og-cover.jpg">
   <meta property="og:image:width" content="1200">
@@ -28,7 +28,7 @@
       const navigation = performance.getEntriesByType('navigation')[0];
       const replay = navigation?.type === 'reload' || new URLSearchParams(location.search).has('intro');
       try {
-        if (!replay && sessionStorage.getItem('tttIntroSeen') === 'fade2') return;
+        if (!replay && sessionStorage.getItem('tttIntroSeen') === 'fade3') return;
       } catch (e) {}
       document.documentElement.classList.add('intro-on');
       setTimeout(() => {
@@ -36,13 +36,38 @@
       }, 5000);
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=223">
+  <link rel="stylesheet" href="style.css?v=228">
 </head>
 
 <body class="home-video-body">
 
   <div class="home-intro" id="homeIntro" aria-hidden="true" data-nosnippet>
-    <span class="home-intro-word">TanTamTrang</span>
+    <svg class="home-intro-word" viewBox="0 0 340 325" fill="currentColor" fill-rule="evenodd" aria-label="TanTamTrang">
+      <title>TanTamTrang</title>
+      <defs>
+        <path id="intro-t" d="M0 0H60V21H43V100H17V21H0Z"/>
+        <path id="intro-a" d="M0 100L18 0H51L69 100H43L41 83H27L25 100ZM29 64H39L34 24Z"/>
+        <path id="intro-n" d="M0 100V0H24L43 51V0H65V100H41L22 49V100Z"/>
+      </defs>
+      <!-- TAN -->
+      <use href="#intro-t" x="144"/>
+      <use href="#intro-a" x="203"/>
+      <use href="#intro-n" x="275"/>
+      <!-- TAM -->
+      <g transform="translate(0 112)">
+        <use href="#intro-t" x="127"/>
+        <use href="#intro-a" x="186"/>
+        <path d="M258 100V0H288L299 51L310 0H340V100H317V48L306 100H292L281 48V100Z"/>
+      </g>
+      <!-- TRANG -->
+      <g transform="translate(0 224)">
+        <use href="#intro-t"/>
+        <path d="M64 100V0H96Q126 0 126 27Q126 45 113 50Q125 53 125 70V87Q125 96 128 100H101Q99 97 99 87V70Q99 59 91 59H89V100ZM89 18V41H93Q101 41 101 29Q101 18 93 18Z"/>
+        <use href="#intro-a" x="130"/>
+        <use href="#intro-n" x="202"/>
+        <path d="M340 35H314V28Q314 19 306 19Q298 19 298 31V69Q298 81 306 81Q315 81 315 68V63H305V45H340V100H323L321 92Q315 101 301 101Q272 101 272 64V36Q272 -1 306 -1Q340 -1 340 32Z"/>
+      </g>
+    </svg>
   </div>
 
   <div class="page-transition" id="pageTransition" aria-hidden="true" data-nosnippet>
@@ -75,12 +100,12 @@
   </div>
 
   <header class="topbar">
-    <a class="brand-static" href="index.html" aria-label="TanTamTrang — Home" data-text="TanTamTrang" aria-current="page">TanTamTrang</a>
+    <a class="brand-static" href="index.html?nav=3" aria-label="TanTamTrang — Home" data-text="TanTamTrang" aria-current="page">TanTamTrang</a>
     <nav class="topnav">
-      <a href="works.html">Works</a>
-      <a href="contact.html?v=223">Contact</a>
-      <a href="about.html">About</a>
-      <a href="my-story.html">My Story</a>
+      <a href="works.html?nav=3">Works</a>
+      <a href="contact.html?nav=3">Contact</a>
+      <a href="about.html?nav=3">About</a>
+      <a href="archive.html?nav=3">Archive</a>
     </nav>
   </header>
 
@@ -95,7 +120,7 @@
                poster="images/poster/bugs-home.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
         <div class="hs-copy">
           <h1 class="hs-title">Dao Trong Tan.</h1>
-          <p class="hs-text">Graphic Designer &amp; Art Director</p>
+          <p class="hs-text">Working across graphic design, art direction, 3D and experience design.</p>
         </div>
       </div>
       <div class="home-slide">
@@ -106,8 +131,8 @@
         <video class="home-video" src="https://github.com/bachbinh04/tantamtrang/releases/download/media/city-home.mp4"
                poster="images/poster/city-home.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
         <div class="hs-copy">
-          <h2 class="hs-title">From Sài Gòn to Melbourne.</h2>
-          <p class="hs-text">As a kid, I’d spend hours copying drawings people made for me. Now I study Communication Design at RMIT.</p>
+          <h2 class="hs-title">Rooted in Saigon, Vietnam.</h2>
+          <p class="hs-text">As a kid, I copied drawings people made for me. Now I study Communication Design at RMIT in Melbourne.</p>
         </div>
       </div>
       <div class="home-slide" data-tones="16321e,143421,11321f,11321f,113420,0e2d1a,0e2b19,102b19,0f2a19,0d2d1c,0d2d1d,143928,193a28,153221,122c1b,17321f,132c1a,132c1a,142d1a,142c19,132c19,142d1a,142c19,132c19,142c19,152e1b,162f1b,17311c,18311e,183622,163623,163b28,18422d,1a4a33,1b4f37,194f36,165035,155235,165134,175939,185d3b,165535,1d5d3b,277148,2c794d,286c44,25643f,215d3a,1f5736,1c4e30,18472b,133920,11341c,12331c,13311b,15321c,17311c,17311d,18321d,19321d,19321d,18311d,18311d,18311d,18311d,17311d,16301d,142f1d,142f1e,132f1e,13301e,12301f,112e1e,102b1c,112d1d,112d1c,122c1c,15301e,16311f,16301e,17321f,183221,1a3422,1d3925,1e3b26">
@@ -149,32 +174,34 @@
           <p class="hs-text">I start with what I want you to notice first. That choice shapes the light, the framing and the type.</p>
         </div>
       </div>
-      <div class="home-slide" data-tones="505050,505050,505050,525252,525252,505050,505050,505050,505050,505050,505050,505050,505050,505050,505050,4f4f4f,505050,505050,505050,525252,525252,535353,525252,505050,505050,4f4f4f,4f4f4f,4f4f4f,4f4f4f,4f4f4f,4d4d4d,4d4d4d,4d4d4d,4d4d4d,4e4e4e,4f4f4f,505050,525252,525252,535353,545454,535353,535353,555555,585858,5a5a5a,5b5b5b,5b5b5b,5a5a5a,5a5a5a,5a5a5a,585858,575757,575757,565656,565656,565656,565656,565656,565656,565656,555555,535353,525252,505050,505050,505050,505050,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4f4f4f,4e4e4e,4d4d4d,4d4d4d,4e4e4e,4d4d4d,4d4d4d,4e4e4e,4d4d4d,4d4d4d,4d4d4d,4e4e4e,4e4e4e,4e4e4e,4f4f4f,505050,4f4f4f,505050,4f4f4f,4f4f4f,4f4f4f,4f4f4f,4e4e4e,4f4f4f,4f4f4f,505050,4f4f4f,4f4f4f,505050,505050,505050,505050,505050,505050,525252,525252,525252,525252,525252,525252,525252,525252,525252,525252,525252,525252,505050,505050,505050,4f4f4f,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4f4f4f,4e4e4e,4e4e4e,4d4d4d,4d4d4d,4e4e4e,525252">
+      <div class="home-slide home-cv-slide" data-tones="505050,505050,505050,525252,525252,505050,505050,505050,505050,505050,505050,505050,505050,505050,505050,4f4f4f,505050,505050,505050,525252,525252,535353,525252,505050,505050,4f4f4f,4f4f4f,4f4f4f,4f4f4f,4f4f4f,4d4d4d,4d4d4d,4d4d4d,4d4d4d,4e4e4e,4f4f4f,505050,525252,525252,535353,545454,535353,535353,555555,585858,5a5a5a,5b5b5b,5b5b5b,5a5a5a,5a5a5a,5a5a5a,585858,575757,575757,565656,565656,565656,565656,565656,565656,565656,555555,535353,525252,505050,505050,505050,505050,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4f4f4f,4e4e4e,4d4d4d,4d4d4d,4e4e4e,4d4d4d,4d4d4d,4e4e4e,4d4d4d,4d4d4d,4d4d4d,4e4e4e,4e4e4e,4e4e4e,4f4f4f,505050,4f4f4f,505050,4f4f4f,4f4f4f,4f4f4f,4f4f4f,4e4e4e,4f4f4f,4f4f4f,505050,4f4f4f,4f4f4f,505050,505050,505050,505050,505050,505050,525252,525252,525252,525252,525252,525252,525252,525252,525252,525252,525252,525252,505050,505050,505050,4f4f4f,4e4e4e,4e4e4e,4e4e4e,4e4e4e,4f4f4f,4e4e4e,4e4e4e,4d4d4d,4d4d4d,4e4e4e,525252">
         <video class="home-video home-video-mono" src="https://github.com/bachbinh04/tantamtrang/releases/download/media/c-works.mp4"
                poster="images/poster/c-works.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
-        <div class="hs-copy">
-          <p class="hs-kicker">2022 &ndash; 2027</p>
-          <h2 class="hs-title">Education</h2>
-          <ul class="hs-list">
-            <li><b>RMIT University</b> &mdash; Bachelor of Communication Design, 2023 &ndash; 2027</li>
-            <li><b>Digiart Academy</b> &mdash; 2D and 3D Graphic Design, 2022 &ndash; 2023</li>
-          </ul>
+        <div class="hs-copy hs-background">
+          <section>
+            <h2 class="hs-title">Education</h2>
+            <ul class="hs-list">
+              <li><b>RMIT University</b> &mdash; Bachelor of Communication Design, 2023&ndash;2027</li>
+              <li><b>Digiart Academy</b> &mdash; 2D and 3D Graphic Design, 2022&ndash;2023</li>
+            </ul>
+          </section>
+          <section>
+            <h2 class="hs-title">Experience</h2>
+            <p class="hs-text"><b>Art Teacher</b> &mdash; I helped students prepare for university art entrance exams in Vietnam.</p>
+          </section>
         </div>
       </div>
-      <div class="home-slide" data-tones="5c5c5c,5f5f5f,606061,616161,616161,5f5f60,5e5e5f,5c5c5c,59595a,5a5a5a,5c5c5c,5d5d5d,5c5c5d,5b5b5b,5b5b5b,5a5a5a,545454,575758,5b5b5b,595959,585859,575758,555555,4c4c4d,5a5a5a,5b5b5b,5d5d5e,5e5e5f,5b5b5b,5a5a5a,585858,565656,565656,545454,525252,515151,4f4f4f,4f4f4f,4f4e4f,4f4f50,515151,525252,535353,585858,575758,585858,5e5e5e,646465,676767,6e6e6e,747474,727272,6f6f70,6e6e6f,6d6d6d,6c6c6d">
+      <div class="home-slide home-cv-slide" data-tones="5c5c5c,5f5f5f,606061,616161,616161,5f5f60,5e5e5f,5c5c5c,59595a,5a5a5a,5c5c5c,5d5d5d,5c5c5d,5b5b5b,5b5b5b,5a5a5a,545454,575758,5b5b5b,595959,585859,575758,555555,4c4c4d,5a5a5a,5b5b5b,5d5d5e,5e5e5f,5b5b5b,5a5a5a,585858,565656,565656,545454,525252,515151,4f4f4f,4f4f4f,4f4e4f,4f4f50,515151,525252,535353,585858,575758,585858,5e5e5e,646465,676767,6e6e6e,747474,727272,6f6f70,6e6e6f,6d6d6d,6c6c6d">
         <video class="home-video" src="https://github.com/bachbinh04/tantamtrang/releases/download/media/home-new.mp4"
                poster="images/poster/home.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
-        <div class="hs-copy">
-          <p class="hs-kicker">Experience</p>
+        <div class="hs-copy hs-featured">
           <h2 class="hs-title">Selected projects</h2>
           <ul class="hs-list">
-            <li><b>Bakery Website Design</b> &mdash; Web / UI</li>
-            <li><b>Father&rsquo;s Pizza Rebrand</b> &mdash; Brand identity</li>
-            <li><b>Sportsgirl Promotional Graphics</b> &mdash; Campaign graphics</li>
-            <li><b>Photography Folio</b> &mdash; Photography</li>
-            <li><b>Playing Card Design</b> &mdash; Illustration</li>
+            <li><a href="3d-video.html#fire-ball">Fire Ball</a><p>A 3D loop holds flickering flames in a sphere.</p></li>
+            <li><a href="experience-design.html#monster-within">Monster Within</a><p>An exhibition puts tapeworms on a human scale.</p></li>
           </ul>
           <div class="about-cv hs-cv">
+            <a href="works.html#selected-projects" class="cv-btn">ALL PROJECTS</a>
             <a href="images/CV.png" class="cv-btn cv-view" aria-haspopup="dialog" aria-controls="cvLb">VIEW CV &nearr;</a>
             <a href="images/CV.png" class="cv-btn cv-download" download="TanTamTrang-CV.png">DOWNLOAD CV &darr;</a>
           </div>
@@ -195,7 +222,7 @@
     <button class="photo-lb-close cv-lb-close" id="cvLbClose" type="button" aria-label="Close CV">&times;</button>
   </div>
 
-  <script src="script.js?v=214"></script>
+  <script src="script.js?v=219"></script>
 </body>
 
 </html>

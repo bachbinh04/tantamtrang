@@ -1,11 +1,21 @@
 function setActiveNav() {
+  const nav = document.querySelector('.topbar .topnav');
+  if (!nav) return;
   const page = location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('.topnav a').forEach(a => {
-    const href = a.getAttribute('href');
-    if (href === page || (page === '' && href === 'index.html')) {
-      a.classList.add('active');
+  const sections = ['Works', 'Contact', 'About', 'Archive'];
+  const links = sections.map(label => {
+    const file = label.toLowerCase() + '.html';
+    const link = document.createElement('a');
+    link.href = file + '?nav=3';
+    link.textContent = label;
+    if (file === page || (label === 'Works' && page !== 'index.html' &&
+        !sections.some(name => name.toLowerCase() + '.html' === page))) {
+      link.className = 'active';
+      link.setAttribute('aria-current', file === page ? 'page' : 'location');
     }
+    return link;
   });
+  nav.replaceChildren(...links);
 }
 setActiveNav();
 document.head.insertAdjacentHTML('beforeend', '<link rel="icon" type="image/png" href="/images/favicon.png">');
@@ -1058,10 +1068,20 @@ function refetchClip(v, base, st) {
     if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Spacebar'].includes(e.key)) pauseGlide();
   });
 
+  // Keep links still while the visitor chooses a project or opens the CV.
+  const featured = reel.querySelector('.hs-featured');
+  const cvDialog = document.getElementById('cvLb');
+  let overProjectLink = false;
+  featured?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('pointerenter', e => { overProjectLink = e.pointerType === 'mouse'; });
+    link.addEventListener('pointerleave', () => { overProjectLink = false; });
+  });
+
   function glideTick(t) {
     const dt = lastT ? Math.min(t - lastT, 50) : 16;
     lastT = t;
-    const want = armed && glide && !document.hidden && !leaving;
+    const want = armed && glide && !document.hidden && !leaving &&
+      !overProjectLink && !featured?.querySelector('a:focus-visible') && !cvDialog?.classList.contains('is-on');
     if (!want) { carry = 0; window.requestAnimationFrame(glideTick); return; }
 
     if (speed < 1) speed = Math.min(1, speed + dt / RAMP_MS);
@@ -1173,13 +1193,17 @@ function refetchClip(v, base, st) {
   requestAnimationFrame(async () => {
     if (window.introFinished) return;
     try {
+      // Fade the entire lockup together, with a short hold before the reel.
+      const fadeIn = reduced ? 500 : 3000;
+      const hold = reduced ? 400 : 750;
+      const fadeOut = reduced ? 500 : 1600;
+      const duration = fadeIn + hold + fadeOut;
       await word.animate([
         { opacity: 0, offset: 0 },
-        { opacity: 0, offset: 0.06 },
-        { opacity: 1, offset: 0.44 },
-        { opacity: 1, offset: 0.62 },
+        { opacity: 1, offset: fadeIn / duration },
+        { opacity: 1, offset: (fadeIn + hold) / duration },
         { opacity: 0, offset: 1 }
-      ], { duration: reduced ? 1500 : 3400, fill: 'both' }).finished;
+      ], { duration, fill: 'both' }).finished;
       if (window.introFinished) return;
       await intro.animate([{ opacity: 1 }, { opacity: 0 }], {
         delay: 100, duration: reduced ? 200 : 550, easing: 'ease-out', fill: 'both'
@@ -1196,7 +1220,7 @@ function refetchClip(v, base, st) {
     window.removeEventListener('pagehide', finish);
     root.classList.remove('intro-on', 'intro-lock');
     window.introFinished = true;
-    try { sessionStorage.setItem('tttIntroSeen', 'fade2'); } catch (e) {}
+    try { sessionStorage.setItem('tttIntroSeen', 'fade3'); } catch (e) {}
   }
 })();
 
@@ -1235,7 +1259,7 @@ function refetchClip(v, base, st) {
     'works.html': 'WORKS',
     'contact.html': 'CONTACT',
     'about.html': 'ABOUT',
-    'my-story.html': 'MY STORY',
+    'archive.html': 'ARCHIVE',
     '3d-video.html': '3D / VIDEO',
     'poster.html': 'POSTER',
     'typography.html': 'TYPOGRAPHY',
@@ -1248,7 +1272,7 @@ function refetchClip(v, base, st) {
   };
 
   const currentName = pageNames[currentFile] || document.title.split(' - ')[0].toUpperCase() || 'PAGE';
-  const isProjectPage = Boolean(pageNames[currentFile]) && !['index.html', 'works.html', 'contact.html', 'about.html', 'my-story.html'].includes(currentFile);
+  const isProjectPage = Boolean(pageNames[currentFile]) && !['index.html', 'works.html', 'contact.html', 'about.html', 'archive.html'].includes(currentFile);
 
   // Four quick cuts and one held photograph for each destination.
   // Keep the order stable regardless of the route taken to the page.
@@ -1274,19 +1298,19 @@ function refetchClip(v, base, st) {
       'images/photography-03.jpg',
       'images/transitions/red-tree.jpg'
     ],
+    'archive.html': [
+      'images/photo/p9.jpg',
+      'images/photography-16.jpg',
+      'images/photography-17.jpg',
+      'images/transitions/museum-selfie.jpg',
+      'images/transitions/gallery.jpg'
+    ],
     'about.html': [
       'images/photo/p20.jpg',
       'images/photo/p17.jpg',
       'images/photo/p22.jpg',
       'images/transitions/mirror.jpg',
       'images/photo/p24.jpg'
-    ],
-    'my-story.html': [
-      'images/photo/p9.jpg',
-      'images/photography-16.jpg',
-      'images/photography-17.jpg',
-      'images/transitions/museum-selfie.jpg',
-      'images/transitions/gallery.jpg'
     ]
   };
   // Keep the subject in the crop on tall phones and ultrawide screens.

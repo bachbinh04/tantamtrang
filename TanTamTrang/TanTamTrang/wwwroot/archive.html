@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Archive – TanTamTrang</title>
+  <link rel="canonical" href="https://tantamtrang.com/archive.html">
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="style.css?v=228">
+  <link rel="preload" href="fonts/InstrumentSerif/InstrumentSerif-Regular.ttf" as="font" crossorigin>
+  <style>
+    body { background:#000; }
+    main {
+      display:grid;
+      grid-template-columns: 38% 22.4%;
+      justify-content:space-between;
+      align-items:start;
+      padding:clamp(88px,8vw,148px) 4vw 6vw;
+    }
+    main h1 {
+      position:sticky;
+      top:clamp(88px,8vw,148px);
+      font:400 8.5vw/.88 "Instrument Serif",serif;
+      letter-spacing:-.05em;
+    }
+    .films { display:flex; flex-direction:column; gap:clamp(18px,2vw,40px); }
+    .films a { display:block; width:100%; }
+    .films video { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; pointer-events:none; }
+    .films .portrait { aspect-ratio:9/16; }
+    dialog { margin:auto; background:transparent; border:none; max-width:100vw; max-height:100dvh; }
+    dialog::backdrop { background:#000e; }
+    dialog video { display:block; max-width:94vw; max-height:84dvh; }
+    @media(max-width:700px) {
+      main { grid-template-columns:100%; gap:32px; padding-bottom:40px; }
+      main h1 { position:static; font-size:16vw; }
+      .films { width:37.6%; justify-self:end; }
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand-static" href="index.html?nav=3" aria-label="TanTamTrang — Home" data-text="TanTamTrang">TanTamTrang</a>
+  <nav class="topnav">
+    <a href="works.html?nav=3">Works</a>
+    <a href="contact.html?nav=3">Contact</a>
+    <a href="about.html?nav=3">About</a>
+    <a href="archive.html?nav=3" class="active" aria-current="page">Archive</a>
+  </nav>
+</header>
+<main>
+  <h1>ARCHIVE</h1>
+  <section class="films" aria-label="Films">
+    <a href="media/archive/clip-2.mp4" aria-label="Open film 2">
+      <video muted loop playsinline preload="none" poster="media/archive/clip-2.jpg" data-preview="media/archive/preview-2.mp4"></video>
+    </a>
+    <a href="media/archive/clip-1.mp4" aria-label="Open film 1">
+      <video class="portrait" muted loop playsinline preload="none" poster="media/archive/clip-1.jpg" data-preview="media/archive/preview-1.mp4"></video>
+    </a>
+    <a href="media/archive/clip-3.mp4" aria-label="Open film 3">
+      <video muted loop playsinline preload="none" poster="media/archive/clip-3.jpg" data-preview="media/archive/preview-3.mp4"></video>
+    </a>
+    <a href="media/archive/clip-5.mp4" aria-label="Open film 5">
+      <video muted loop playsinline preload="none" poster="media/archive/clip-5.jpg" data-preview="media/archive/preview-5.mp4"></video>
+    </a>
+    <a href="media/archive/clip-4.mp4" aria-label="Open film 4">
+      <video class="portrait" muted loop playsinline preload="none" poster="media/archive/clip-4.jpg" data-preview="media/archive/preview-4.mp4"></video>
+    </a>
+    <a href="media/archive/clip-7.mp4" aria-label="Open film 7">
+      <video muted loop playsinline preload="none" poster="media/archive/clip-7.jpg" data-preview="media/archive/preview-7.mp4"></video>
+    </a>
+    <a href="media/archive/clip-6.mp4" aria-label="Open film 6">
+      <video muted loop playsinline preload="none" poster="media/archive/clip-6.jpg" data-preview="media/archive/preview-6.mp4"></video>
+    </a>
+    <a href="media/archive/clip-8.mp4" aria-label="Open film 8">
+      <video class="portrait" muted loop playsinline preload="none" poster="media/archive/clip-8.jpg" data-preview="media/archive/preview-8.mp4"></video>
+    </a>
+    <a href="media/archive/clip-9.mp4" aria-label="Open film 9">
+      <video muted loop playsinline preload="none" poster="media/archive/clip-9.jpg" data-preview="media/archive/preview-9.mp4"></video>
+    </a>
+  </section>
+</main>
+<dialog aria-label="Film viewer">
+  <video muted playsinline preload="none"></video>
+</dialog>
+<script>
+  const viewer = document.querySelector('dialog');
+  const player = viewer.querySelector('video');
+  const visible = new Set();
+  function syncPlayback() {
+    for (const clip of visible) {
+      if (document.hidden || viewer.open) {
+        clip.pause();
+      } else {
+        clip.muted = true;
+        if (!clip.src) clip.src = clip.dataset.preview;
+        clip.play().catch(() => {});
+      }
+    }
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else {
+        visible.delete(entry.target);
+        entry.target.pause();
+      }
+    }
+    syncPlayback();
+  });
+  document.querySelectorAll('main video').forEach(clip => observer.observe(clip));
+  document.addEventListener('visibilitychange', syncPlayback);
+  window.addEventListener('pageshow', syncPlayback);
+  viewer.addEventListener('close', () => {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    syncPlayback();
+  });
+  document.querySelector('main').addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    player.poster = link.querySelector('video').poster;
+    player.muted = true;
+    player.src = link.href;
+    viewer.showModal();
+    syncPlayback();
+    player.play().catch(() => {});
+  });
+  player.addEventListener('click', () => {
+    if (player.paused) player.play().catch(() => {});
+    else player.pause();
+  });
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer) viewer.close();
+  });
+</script>
+<script src="script.js?v=219"></script>
+</body>
+</html>
